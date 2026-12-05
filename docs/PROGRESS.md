@@ -15,7 +15,7 @@ Plan: [docs/IMPLEMENTATION_PLAN.md](IMPLEMENTATION_PLAN.md)
 | P1.3 | Environment validation (`src/lib/env.ts`, `.env.example`) | done | 2026-12-05 | Added zod-validated `env.ts` and `.env.example`; `lint` & `typecheck` pass |
 | P1.4 | Design system, app shell and landing page | done | 2026-12-05 | Added shadcn/ui (Radix + zinc + emerald-600/500), `SiteHeader`, `PageContainer`, `not-found.tsx`, landing page `(public)/page.tsx`; lint, typecheck & build pass |
 | P1.5 | Baseline security headers, `/api/health`, Vercel region | done | 2026-12-05 | Added security headers + `poweredByHeader: false` in `next.config.ts`, `/api/health`, `vercel.json` pinned to `cle1` (`us-east-2`) |
-| P1.6 | CI workflow skeleton (lint, typecheck, build) | todo | | |
+| P1.6 | CI workflow skeleton (lint, typecheck, build) | done | 2026-12-05 | Added `.github/workflows/ci.yml` on `push`/`pull_request` (Node 24, `npm ci`, lint, typecheck, build) |
 | P1.7 | First Vercel deploy (STOP: human) | todo | | |
 | P2.1 | Drizzle config and Postgres client | todo | | |
 | P2.2 | Database schema and initial migration | todo | | |
