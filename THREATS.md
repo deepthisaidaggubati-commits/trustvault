@@ -26,11 +26,11 @@ STRIDE analysis across all system boundaries (browser, Next.js Route Handlers / 
 | TH-17 | Session replay after logout / fixation (S) | Reuse an old cookie | Server-side delete; new token per login | *TBD (P3)* | T-AUTH-04, T-AUTH-05 | planned |
 | TH-18 | Mass assignment of role (E) | `role: admin` in signup | Explicit zod schema; role fixed to `user` | *TBD (P3)* | T-AUTH-07 | planned |
 | TH-19 | SQL injection (T, I) | Crafted ids/params | Parameterized Drizzle; uuid validation | *TBD (P2–P4)* | T-G1-03 | planned |
-| TH-20 | Audit edit/delete through the app (T, R) | Any API | No such code; role grants; triggers; GET-only routes | *TBD (P2, P6)* | T-G5-02..05 | planned |
-| TH-21 | Audit tampering by a DB-level actor (T, R) | Owner disables trigger + edits | Hash chain + head + verify; residual: full recompute | *TBD (P2, P6)* | T-G5-06 | planned |
-| TH-22 | Missing audit entries (R) | Action without a log | Same-tx write, fail closed; denials outside tx | *TBD (P2, P4)* | T-G5-01, T-G5-10 | planned |
-| TH-23 | Audit loss through cascading deletes (R) | Delete user/doc | No FKs from audit; soft-delete docs | *TBD (P2, P4)* | Schema review, T-G1-06 | planned |
-| TH-24 | Forged timestamps/actors (R) | Client-supplied fields | Trigger sets time; actor from session | *TBD (P2)* | T-G5-09 | planned |
+| TH-20 | Audit edit/delete through the app (T, R) | Any API | No such code; role grants; triggers; GET-only routes | `drizzle/0001_audit_append_only.sql`, `drizzle/0002_app_role_grants.sql` | T-G5-02..05 | partial (DB green; API in P6) |
+| TH-21 | Audit tampering by a DB-level actor (T, R) | Owner disables trigger + edits | Hash chain + head + verify; residual: full recompute | `drizzle/0001_audit_append_only.sql` (`audit_verify_chain`) | T-G5-06 | partial (DB green; API in P6) |
+| TH-22 | Missing audit entries (R) | Action without a log | Same-tx write, fail closed; denials outside tx | `src/server/services/audit.ts` (`recordAudit`) | T-G5-01, T-G5-10 | partial (writer added; P4–P6 tests) |
+| TH-23 | Audit loss through cascading deletes (R) | Delete user/doc | No FKs from audit; soft-delete docs | `src/server/db/schema.ts` (`auditLog`), `drizzle/0000_init.sql` | Schema review, T-G1-06 | partial (schema verified; P4 test) |
+| TH-24 | Forged timestamps/actors (R) | Client-supplied fields | Trigger sets time; actor from session | `drizzle/0001_audit_append_only.sql` (`audit_log_before_insert`) | T-G5-09 | implemented (T-G5-09 green) |
 | TH-25 | Reading others' audit logs (I) | `/api/documents/<x>/audit` | `manage` required; scoped queries | *TBD (P6)* | T-G5-08, T-G1-04 | planned |
 | TH-26 | DB dump exposes files (I) | Leaked backup | AES-256-GCM, key outside DB, AAD = doc id | *TBD (P4)* | T-UP-05 | planned |
 | TH-27 | Secrets in the repo (I) | Public repo after deadline | `.gitignore`, env only, history scan | *TBD (P0, P8)* | P8.3 | planned |
@@ -39,7 +39,7 @@ STRIDE analysis across all system boundaries (browser, Next.js Route Handlers / 
 | TH-30 | Admin overreach (E, R) | Admin reads content | No admin content access; admin actions audited | *TBD (P4, P6)* | T-G1-07, T-G4-05 | planned |
 | TH-31 | Method confusion (HEAD/OPTIONS) (I, R) | HEAD -> side effects | Explicit 405 | *TBD (P4, P8)* | T-G1-10 | planned |
 | TH-32 | Clickjacking (T) | Framing the app | `frame-ancestors 'self'`, XFO | *TBD (P1, P8)* | T-HDR-01 | planned |
-| TH-33 | Over-privileged runtime DB credential (E) | App compromise | `trustvault_app` minimal grants; owner never deployed | *TBD (P2)* | T-G5-03 | planned |
+| TH-33 | Over-privileged runtime DB credential (E) | App compromise | `trustvault_app` minimal grants; owner never deployed | `drizzle/0002_app_role_grants.sql`, `src/server/db/client.ts` | T-G5-03 | implemented (T-G5-03 green) |
 | TH-34 | Framework caching/prefetch leaks (I) | Static render, prefetch | `force-dynamic`, `prefetch={false}` | *TBD (P4)* | T-G1-09 | planned |
 
 ## 3. Residual Risks & Honest Limitations

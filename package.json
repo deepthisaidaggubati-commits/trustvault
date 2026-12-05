@@ -12,6 +12,8 @@
     "lint": "eslint .",
     "typecheck": "next typegen && tsc --noEmit",
     "format": "prettier --write .",
+    "test:unit": "vitest run --project unit",
+    "test:db": "dotenv-cli -e .env.local -- vitest run --project db",
     "db:generate": "node --conditions=react-server ./node_modules/drizzle-kit/bin.cjs generate",
     "db:migrate": "dotenv-cli -e .env.local -- drizzle-kit migrate",
     "db:migrate:prod": "dotenv-cli -e .env.prod-admin.local -- drizzle-kit migrate",

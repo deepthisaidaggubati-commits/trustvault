@@ -17,6 +17,8 @@ const pool =
     connectionString: env.DATABASE_URL,
     max: 5,
     idleTimeoutMillis: 10_000,
+    connectionTimeoutMillis: 15_000,
+    keepAlive: true,
   });
 
 if (process.env.NODE_ENV !== 'production') {
@@ -24,6 +26,7 @@ if (process.env.NODE_ENV !== 'production') {
 }
 
 export const db = drizzle(pool, { schema });
+export { pool };
 export type Db = typeof db;
 export type Tx = Parameters<Parameters<Db['transaction']>[0]>[0];
 export type Executor = Db | Tx;

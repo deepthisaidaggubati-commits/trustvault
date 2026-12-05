@@ -21,7 +21,7 @@ Plan: [docs/IMPLEMENTATION_PLAN.md](IMPLEMENTATION_PLAN.md)
 | P2.2 | Database schema and initial migration | done | 2026-12-05 | Defined schema + generated `drizzle/0000_init.sql`; verified 0 FKs on `audit_log` and partial unique index `WHERE revoked_at IS NULL` |
 | P2.3 | Append-only audit log + hash-chain migration | done | 2026-12-05 | Created `drizzle/0001_audit_append_only.sql` with `audit_chain_head`, SHA-256 chain triggers, mutation-blocking triggers, and `audit_verify_chain()` |
 | P2.4 | Least-privilege app role and grants | done | 2026-12-05 | Added `drizzle/0002_app_role_grants.sql` and `scripts/db/set-app-role-password.ts`; migrated Neon DB; `trustvault_app` connects via pooler and fails `UPDATE audit_log` with `42501 permission denied` |
-| P2.5 | Audit writer and DB immutability tests | todo | | |
+| P2.5 | Audit writer and DB immutability tests | done | 2026-12-05 | Added `src/server/services/audit.ts`, `vitest.config.mts`, `tests/stubs/server-only.ts`, `tests/db/audit-immutability.test.ts`; 6/6 DB tests (`T-G5-03,04,05,06,07,09`) passed; updated `THREATS.md` |
 | P2.6 | Wire production DB health & Vercel env vars (STOP: human) | todo | | |
 | P2.7 | CI Postgres service & DB tests | todo | | |
 | P3.1 | Argon2id password hashing | todo | | |
