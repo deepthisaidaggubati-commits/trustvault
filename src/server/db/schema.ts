@@ -23,9 +23,16 @@ const bytea = customType<{ data: Buffer; driverData: Buffer }>({
 
 export const userRoleEnum = pgEnum('user_role', ['user', 'admin']);
 
-export const sharePermissionEnum = pgEnum('share_permission', ['view', 'download']);
+export const sharePermissionEnum = pgEnum('share_permission', [
+  'view',
+  'download',
+]);
 
-export const auditOutcomeEnum = pgEnum('audit_outcome', ['success', 'denied', 'failure']);
+export const auditOutcomeEnum = pgEnum('audit_outcome', [
+  'success',
+  'denied',
+  'failure',
+]);
 
 export const auditActionEnum = pgEnum('audit_action', [
   'user.signup',
@@ -65,7 +72,10 @@ export const sessions = pgTable(
     userId: uuid('user_id')
       .notNull()
       .references(() => users.id, { onDelete: 'cascade' }),
-    expiresAt: timestamp('expires_at', { withTimezone: true, mode: 'date' }).notNull(),
+    expiresAt: timestamp('expires_at', {
+      withTimezone: true,
+      mode: 'date',
+    }).notNull(),
     createdAt: timestamp('created_at', { withTimezone: true, mode: 'date' })
       .notNull()
       .defaultNow(),
@@ -145,7 +155,9 @@ export const shares = pgTable(
 export const auditLog = pgTable(
   'audit_log',
   {
-    id: bigint('id', { mode: 'number' }).generatedAlwaysAsIdentity().primaryKey(),
+    id: bigint('id', { mode: 'number' })
+      .generatedAlwaysAsIdentity()
+      .primaryKey(),
     // Overwritten by BEFORE INSERT trigger to serialize the hash chain.
     seq: bigint('seq', { mode: 'number' })
       .notNull()

@@ -9,7 +9,9 @@ export function PageContainer({
   className?: string;
 }) {
   return (
-    <main className={cn('mx-auto w-full max-w-5xl flex-1 px-4 py-8', className)}>
+    <main
+      className={cn('mx-auto w-full max-w-5xl flex-1 px-4 py-8', className)}
+    >
       {children}
     </main>
   );

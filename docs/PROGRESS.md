@@ -22,6 +22,7 @@ Plan: [docs/IMPLEMENTATION_PLAN.md](IMPLEMENTATION_PLAN.md)
 | P2.3 | Append-only audit log + hash-chain migration | done | 2026-12-05 | Created `drizzle/0001_audit_append_only.sql` with `audit_chain_head`, SHA-256 chain triggers, mutation-blocking triggers, and `audit_verify_chain()` |
 | P2.4 | Least-privilege app role and grants | done | 2026-12-05 | Added `drizzle/0002_app_role_grants.sql` and `scripts/db/set-app-role-password.ts`; migrated Neon DB; `trustvault_app` connects via pooler and fails `UPDATE audit_log` with `42501 permission denied` |
 | P2.5 | Audit writer and DB immutability tests | done | 2026-12-05 | Added `src/server/services/audit.ts`, `vitest.config.mts`, `tests/stubs/server-only.ts`, `tests/db/audit-immutability.test.ts`; 6/6 DB tests (`T-G5-03,04,05,06,07,09`) passed; updated `THREATS.md` |
+| P2.5-fix1 | Format codebase and tighten import-boundary lint rule | done | 2026-12-05 | Formatted 29 files with Prettier and added relative `**/server/db/*` & `**/server/authz/*` patterns to `eslint.config.mjs`; `lint`, `typecheck`, `build`, and `test:db` pass |
 | P2.6 | Wire production DB health & Vercel env vars (STOP: human) | doing | 2026-12-05 | Added `src/server/services/health.ts` and DB check in `/api/health`; waiting for human to set prod env vars in Vercel and redeploy |
 | P2.7 | CI Postgres service & DB tests | todo | | |
 | P3.1 | Argon2id password hashing | todo | | |

@@ -15,7 +15,16 @@ const eslintConfig = defineConfig([
         {
           patterns: [
             {
-              group: ['@/server/db', '@/server/db/*', '@/server/authz', '@/server/authz/*'],
+              group: [
+                '@/server/db',
+                '@/server/db/*',
+                '@/server/authz',
+                '@/server/authz/*',
+                '**/server/db',
+                '**/server/db/*',
+                '**/server/authz',
+                '**/server/authz/*',
+              ],
               message:
                 'Import from @/server/services/* instead. src/app and src/components cannot import @/server/db/* or @/server/authz/* directly.',
             },

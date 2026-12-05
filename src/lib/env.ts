@@ -19,7 +19,10 @@ const schema = z.object({
         .map((s) => s.trim())
         .filter(Boolean),
     )
-    .refine((arr) => arr.length > 0, 'APP_ORIGINS must include at least one origin'),
+    .refine(
+      (arr) => arr.length > 0,
+      'APP_ORIGINS must include at least one origin',
+    ),
   // Owner URL for local/CI migrations and admin scripts only; never set on Vercel.
   DATABASE_URL_OWNER: z.string().url().optional(),
 });

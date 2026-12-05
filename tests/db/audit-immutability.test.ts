@@ -16,7 +16,9 @@ describe('audit_log immutability and hash chain (G5)', () => {
     const appUrl = process.env.DATABASE_URL;
     const ownerUrl = process.env.DATABASE_URL_OWNER;
     if (!appUrl || !ownerUrl) {
-      throw new Error('DATABASE_URL and DATABASE_URL_OWNER are required for db tests');
+      throw new Error(
+        'DATABASE_URL and DATABASE_URL_OWNER are required for db tests',
+      );
     }
     appClient = new Client({ connectionString: appUrl });
     ownerClient = new Client({ connectionString: ownerUrl });
@@ -40,13 +42,17 @@ describe('audit_log immutability and hash chain (G5)', () => {
   });
 
   it('T-G5-03: app role UPDATE on audit_log fails with 42501 permission denied', async () => {
-    await expect(appClient.query('UPDATE audit_log SET action = action')).rejects.toMatchObject({
+    await expect(
+      appClient.query('UPDATE audit_log SET action = action'),
+    ).rejects.toMatchObject({
       code: '42501',
     });
   });
 
   it('T-G5-04: app role DELETE and TRUNCATE on audit_log fail with permission denied', async () => {
-    await expect(appClient.query('DELETE FROM audit_log')).rejects.toMatchObject({
+    await expect(
+      appClient.query('DELETE FROM audit_log'),
+    ).rejects.toMatchObject({
       code: '42501',
     });
     await expect(appClient.query('TRUNCATE audit_log')).rejects.toMatchObject({
@@ -56,12 +62,14 @@ describe('audit_log immutability and hash chain (G5)', () => {
 
   it('T-G5-05: owner role UPDATE and DELETE on audit_log are blocked by triggers', async () => {
     await expect(
-      ownerClient.query("UPDATE audit_log SET details = '{}'::jsonb WHERE seq = 1"),
+      ownerClient.query(
+        "UPDATE audit_log SET details = '{}'::jsonb WHERE seq = 1",
+      ),
     ).rejects.toThrow(/audit_log is append-only/);
 
-    await expect(ownerClient.query('DELETE FROM audit_log WHERE seq = 1')).rejects.toThrow(
-      /audit_log is append-only/,
-    );
+    await expect(
+      ownerClient.query('DELETE FROM audit_log WHERE seq = 1'),
+    ).rejects.toThrow(/audit_log is append-only/);
   });
 
   it('T-G5-06: tampering with triggers disabled is detected by audit_verify_chain()', async () => {
@@ -76,12 +84,16 @@ describe('audit_log immutability and hash chain (G5)', () => {
       const targetSeq = Number(inserted.rows[0]?.seq);
       expect(targetSeq).toBeGreaterThan(0);
 
-      await ownerClient.query('ALTER TABLE audit_log DISABLE TRIGGER audit_log_no_update_delete');
+      await ownerClient.query(
+        'ALTER TABLE audit_log DISABLE TRIGGER audit_log_no_update_delete',
+      );
       await ownerClient.query(
         `UPDATE audit_log SET details = '{"tampered":true}'::jsonb WHERE seq = $1`,
         [targetSeq],
       );
-      await ownerClient.query('ALTER TABLE audit_log ENABLE TRIGGER audit_log_no_update_delete');
+      await ownerClient.query(
+        'ALTER TABLE audit_log ENABLE TRIGGER audit_log_no_update_delete',
+      );
 
       const verify = await ownerClient.query<{
         valid: boolean;
@@ -95,7 +107,9 @@ describe('audit_log immutability and hash chain (G5)', () => {
       await ownerClient.query('ROLLBACK');
     }
 
-    const postRollback = await appClient.query<{ valid: boolean }>('SELECT * FROM audit_verify_chain()');
+    const postRollback = await appClient.query<{ valid: boolean }>(
+      'SELECT * FROM audit_verify_chain()',
+    );
     expect(postRollback.rows[0]?.valid).toBe(true);
   });
 
@@ -130,7 +144,9 @@ describe('audit_log immutability and hash chain (G5)', () => {
       Array.from({ length: 50 }, (_, i) => startSeq + 1 + i),
     );
 
-    const verify = await appClient.query<{ valid: boolean }>('SELECT * FROM audit_verify_chain()');
+    const verify = await appClient.query<{ valid: boolean }>(
+      'SELECT * FROM audit_verify_chain()',
+    );
     expect(verify.rows[0]?.valid).toBe(true);
   });
 

@@ -49,27 +49,35 @@ export function SiteHeader({ user }: { user?: HeaderUser | null }) {
   ];
 
   return (
-    <header className="border-b border-border bg-background">
+    <header className="border-border bg-background border-b">
       <div className="mx-auto flex h-14 w-full max-w-5xl items-center justify-between gap-4 px-4">
         <div className="flex min-w-0 items-center gap-6">
           <Link
             href={user ? '/documents' : '/'}
-            className="flex items-center gap-2 text-base font-semibold tracking-tight text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+            className="text-foreground focus-visible:outline-ring flex items-center gap-2 text-base font-semibold tracking-tight focus-visible:outline-2 focus-visible:outline-offset-2"
           >
-            <ShieldCheck className="size-5 shrink-0 text-primary" aria-hidden="true" />
+            <ShieldCheck
+              className="text-primary size-5 shrink-0"
+              aria-hidden="true"
+            />
             <span>TrustVault</span>
           </Link>
 
           {user && (
-            <nav aria-label="Primary" className="hidden items-center gap-1 sm:flex">
+            <nav
+              aria-label="Primary"
+              className="hidden items-center gap-1 sm:flex"
+            >
               {navItems.map((item) => {
-                const active = pathname === item.href || pathname.startsWith(`${item.href}/`);
+                const active =
+                  pathname === item.href ||
+                  pathname.startsWith(`${item.href}/`);
                 return (
                   <Link
                     key={item.href}
                     href={item.href}
                     className={cn(
-                      'rounded-md px-2.5 py-1.5 text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring',
+                      'focus-visible:outline-ring rounded-md px-2.5 py-1.5 text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2',
                       active
                         ? 'bg-secondary text-foreground'
                         : 'text-muted-foreground hover:bg-muted hover:text-foreground',
@@ -87,28 +95,44 @@ export function SiteHeader({ user }: { user?: HeaderUser | null }) {
           {user ? (
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
-                <Button variant="outline" size="sm" className="max-w-[180px] gap-2 sm:max-w-[240px]">
+                <Button
+                  variant="outline"
+                  size="sm"
+                  className="max-w-[180px] gap-2 sm:max-w-[240px]"
+                >
                   <UserIcon className="size-3.5 shrink-0" aria-hidden="true" />
-                  <span className="truncate font-mono text-xs">{user.email}</span>
+                  <span className="truncate font-mono text-xs">
+                    {user.email}
+                  </span>
                 </Button>
               </DropdownMenuTrigger>
               <DropdownMenuContent align="end" className="w-56">
                 <DropdownMenuLabel className="flex flex-col gap-1">
-                  <span className="truncate font-mono text-xs font-normal text-muted-foreground">
+                  <span className="text-muted-foreground truncate font-mono text-xs font-normal">
                     {user.email}
                   </span>
-                  <Badge variant={user.role === 'admin' ? 'default' : 'secondary'} className="w-fit">
+                  <Badge
+                    variant={user.role === 'admin' ? 'default' : 'secondary'}
+                    className="w-fit"
+                  >
                     {user.role}
                   </Badge>
                 </DropdownMenuLabel>
                 <DropdownMenuSeparator className="sm:hidden" />
                 {navItems.map((item) => (
-                  <DropdownMenuItem key={item.href} asChild className="sm:hidden">
+                  <DropdownMenuItem
+                    key={item.href}
+                    asChild
+                    className="sm:hidden"
+                  >
                     <Link href={item.href}>{item.label}</Link>
                   </DropdownMenuItem>
                 ))}
                 <DropdownMenuSeparator />
-                <DropdownMenuItem onSelect={handleLogout} className="text-destructive focus:text-destructive">
+                <DropdownMenuItem
+                  onSelect={handleLogout}
+                  className="text-destructive focus:text-destructive"
+                >
                   <LogOut className="mr-2 size-4" aria-hidden="true" />
                   Log out
                 </DropdownMenuItem>

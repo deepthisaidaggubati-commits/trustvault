@@ -19,7 +19,9 @@ async function main() {
   try {
     // Use pg's escapeLiteral because ALTER ROLE PASSWORD does not accept bind parameters.
     const escapedPassword = client.escapeLiteral(appPassword);
-    await client.query(`ALTER ROLE trustvault_app WITH LOGIN PASSWORD ${escapedPassword}`);
+    await client.query(
+      `ALTER ROLE trustvault_app WITH LOGIN PASSWORD ${escapedPassword}`,
+    );
     console.log('ok');
   } finally {
     await client.end();

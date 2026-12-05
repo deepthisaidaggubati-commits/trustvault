@@ -8,9 +8,15 @@ const securityHeaders = [
   // Mitigate clickjacking by disallowing cross-origin framing.
   { key: 'X-Frame-Options', value: 'SAMEORIGIN' },
   // Disable powerful browser features not used by TrustVault.
-  { key: 'Permissions-Policy', value: 'camera=(), microphone=(), geolocation=()' },
+  {
+    key: 'Permissions-Policy',
+    value: 'camera=(), microphone=(), geolocation=()',
+  },
   // Enforce HTTPS for 2 years on production domains.
-  { key: 'Strict-Transport-Security', value: 'max-age=63072000; includeSubDomains' },
+  {
+    key: 'Strict-Transport-Security',
+    value: 'max-age=63072000; includeSubDomains',
+  },
   // Isolate browsing context from cross-origin windows.
   { key: 'Cross-Origin-Opener-Policy', value: 'same-origin' },
 ];
