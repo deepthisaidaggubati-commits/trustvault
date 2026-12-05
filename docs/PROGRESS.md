@@ -14,7 +14,7 @@ Plan: [docs/IMPLEMENTATION_PLAN.md](IMPLEMENTATION_PLAN.md)
 | P1.2 | Tooling (strict TS, Prettier, ESLint import boundary) | done | 2026-12-05 | Added `noUncheckedIndexedAccess`, `noImplicitOverride`, `.prettierrc`, `no-restricted-imports` boundary, `server-only`, `zod`; `lint` & `typecheck` pass |
 | P1.3 | Environment validation (`src/lib/env.ts`, `.env.example`) | done | 2026-12-05 | Added zod-validated `env.ts` and `.env.example`; `lint` & `typecheck` pass |
 | P1.4 | Design system, app shell and landing page | done | 2026-12-05 | Added shadcn/ui (Radix + zinc + emerald-600/500), `SiteHeader`, `PageContainer`, `not-found.tsx`, landing page `(public)/page.tsx`; lint, typecheck & build pass |
-| P1.5 | Baseline security headers, `/api/health`, Vercel region | todo | | |
+| P1.5 | Baseline security headers, `/api/health`, Vercel region | done | 2026-12-05 | Added security headers + `poweredByHeader: false` in `next.config.ts`, `/api/health`, `vercel.json` pinned to `cle1` (`us-east-2`) |
 | P1.6 | CI workflow skeleton (lint, typecheck, build) | todo | | |
 | P1.7 | First Vercel deploy (STOP: human) | todo | | |
 | P2.1 | Drizzle config and Postgres client | todo | | |
