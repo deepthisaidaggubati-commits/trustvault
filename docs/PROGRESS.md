@@ -19,7 +19,7 @@ Plan: [docs/IMPLEMENTATION_PLAN.md](IMPLEMENTATION_PLAN.md)
 | P1.7 | First Vercel deploy (STOP: human) | done | 2026-12-05 | Live at `https://trustvault-mcp8.vercel.app`; human approved proceeding to Phase 2. |
 | P2.1 | Drizzle config and Postgres client | done | 2026-12-05 | Installed `drizzle-orm`, `pg`, `drizzle-kit`, `vitest`, `dotenv-cli`, `tsx`; added `drizzle.config.ts`, `src/server/db/client.ts`, DB npm scripts; `lint` & `typecheck` pass |
 | P2.2 | Database schema and initial migration | done | 2026-12-05 | Defined schema + generated `drizzle/0000_init.sql`; verified 0 FKs on `audit_log` and partial unique index `WHERE revoked_at IS NULL` |
-| P2.3 | Append-only audit log + hash-chain migration | todo | | |
+| P2.3 | Append-only audit log + hash-chain migration | done | 2026-12-05 | Created `drizzle/0001_audit_append_only.sql` with `audit_chain_head`, SHA-256 chain triggers, mutation-blocking triggers, and `audit_verify_chain()` |
 | P2.4 | Least-privilege app role and grants | todo | | |
 | P2.5 | Audit writer and DB immutability tests | todo | | |
 | P2.6 | Wire production DB health & Vercel env vars (STOP: human) | todo | | |
