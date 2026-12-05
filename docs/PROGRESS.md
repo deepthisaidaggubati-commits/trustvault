@@ -11,7 +11,7 @@ Plan: [docs/IMPLEMENTATION_PLAN.md](IMPLEMENTATION_PLAN.md)
 | P0.4 | Create ledger and rule files | done | 2026-12-05 | Created `.gitignore`, `docs/PROGRESS.md`, `AGENTS.md`, `CLAUDE.md`, `PROMPTS.md`, `THREATS.md` |
 | P0.5 | First commit and push to private GitHub repo | done | 2026-12-05 | Initial commit on `main` |
 | P1.1 | Scaffold Next.js (TypeScript, App Router, Tailwind) | done | 2026-12-05 | Next.js 16.5.0 + React 19.3.1 + Tailwind 4.3.3; `engines.node >=22`; dev server 200 OK |
-| P1.2 | Tooling (strict TS, Prettier, ESLint import boundary) | todo | | |
+| P1.2 | Tooling (strict TS, Prettier, ESLint import boundary) | done | 2026-12-05 | Added `noUncheckedIndexedAccess`, `noImplicitOverride`, `.prettierrc`, `no-restricted-imports` boundary, `server-only`, `zod`; `lint` & `typecheck` pass |
 | P1.3 | Environment validation (`src/lib/env.ts`, `.env.example`) | todo | | |
 | P1.4 | Design system, app shell and landing page | todo | | |
 | P1.5 | Baseline security headers, `/api/health`, Vercel region | todo | | |
