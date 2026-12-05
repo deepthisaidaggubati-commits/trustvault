@@ -13,7 +13,7 @@ Plan: [docs/IMPLEMENTATION_PLAN.md](IMPLEMENTATION_PLAN.md)
 | P1.1 | Scaffold Next.js (TypeScript, App Router, Tailwind) | done | 2026-12-05 | Next.js 16.5.0 + React 19.3.1 + Tailwind 4.3.3; `engines.node >=22`; dev server 200 OK |
 | P1.2 | Tooling (strict TS, Prettier, ESLint import boundary) | done | 2026-12-05 | Added `noUncheckedIndexedAccess`, `noImplicitOverride`, `.prettierrc`, `no-restricted-imports` boundary, `server-only`, `zod`; `lint` & `typecheck` pass |
 | P1.3 | Environment validation (`src/lib/env.ts`, `.env.example`) | done | 2026-12-05 | Added zod-validated `env.ts` and `.env.example`; `lint` & `typecheck` pass |
-| P1.4 | Design system, app shell and landing page | todo | | |
+| P1.4 | Design system, app shell and landing page | done | 2026-12-05 | Added shadcn/ui (Radix + zinc + emerald-600/500), `SiteHeader`, `PageContainer`, `not-found.tsx`, landing page `(public)/page.tsx`; lint, typecheck & build pass |
 | P1.5 | Baseline security headers, `/api/health`, Vercel region | todo | | |
 | P1.6 | CI workflow skeleton (lint, typecheck, build) | todo | | |
 | P1.7 | First Vercel deploy (STOP: human) | todo | | |
@@ -67,3 +67,4 @@ Plan: [docs/IMPLEMENTATION_PLAN.md](IMPLEMENTATION_PLAN.md)
 - **Single Neon database (no `dev` branch):** Per user instruction in P0.1, only a single Neon Postgres database (`us-east-2`, URL ending in `ep-cold-haze-beu3h9to-pooler.c-9.us-east-2.aws.neon.tech`) is used without a separate `dev` branch. Security property impact: CI uses its own ephemeral Postgres 17 container (`P2.7`); local dev/test commands must take care not to leave broken audit chains on the shared database (e.g. `T-G5-06` tamper test runs inside a rolled-back transaction).
 - **Neon region (`us-east-2`):** User's Neon instance is in `us-east-2` (AWS US East Ohio) rather than `ap-southeast-1`; `vercel.json` will pin Vercel to `cle1` (Cleveland / `us-east-2`) or `iad1` (US East) instead of `sin1`.
 - **No `Co-authored-by:` trailer:** Per user instruction in P0.1, commits use only the human's git identity without an AI co-author trailer.
+- **Next.js 16.5.0 `cacheComponents` disabled (`P1.4`):** `create-next-app@latest` (Next 16.5.0) added `cacheComponents: true` and `partialPrefetching: true` to `next.config.ts`. Disabled both because `cacheComponents` forbids `export const runtime = 'nodejs'` / `dynamic = 'force-dynamic'` and keeps visited routes alive via `<Activity>`, which conflicts with rule M4 (no caching/prefetching of user-specific state).

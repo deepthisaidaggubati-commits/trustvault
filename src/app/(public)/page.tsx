@@ -1,0 +1,72 @@
+import Link from 'next/link';
+import { Lock, RotateCcw, FileCheck2 } from 'lucide-react';
+import { SiteHeader } from '@/components/site-header';
+import { PageContainer } from '@/components/page-container';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+
+export default function LandingPage() {
+  return (
+    <div className="flex min-h-screen flex-col">
+      <SiteHeader />
+      <PageContainer className="flex flex-col justify-center py-12 sm:py-20">
+        <section className="max-w-2xl space-y-6">
+          <p className="font-mono text-xs font-medium tracking-wider text-primary uppercase">
+            Confidential Document Vault
+          </p>
+          <h1 className="text-3xl font-semibold tracking-tight text-foreground sm:text-4xl">
+            Share sensitive files with server-enforced control and verifiable history.
+          </h1>
+          <p className="text-base leading-relaxed text-muted-foreground">
+            Documents stay private to their owner until explicitly shared with named colleagues.
+            Revocation takes effect immediately on every request, and every security event is
+            recorded in an append-only, hash-chained audit trail.
+          </p>
+          <div className="flex flex-wrap items-center gap-3 pt-2">
+            <Button asChild size="lg">
+              <Link href="/signup">Create account</Link>
+            </Button>
+            <Button asChild variant="outline" size="lg">
+              <Link href="/login">Log in</Link>
+            </Button>
+          </div>
+        </section>
+
+        <section className="mt-14 grid gap-4 sm:grid-cols-3">
+          <Card className="border-border shadow-none">
+            <CardHeader className="pb-2">
+              <Lock className="mb-2 size-4 text-primary" aria-hidden="true" />
+              <CardTitle className="text-base font-semibold">Private by default</CardTitle>
+            </CardHeader>
+            <CardContent className="text-sm leading-relaxed text-muted-foreground">
+              Only you can see a file until you share it. Every byte is encrypted at rest and
+              checked against live database permissions.
+            </CardContent>
+          </Card>
+
+          <Card className="border-border shadow-none">
+            <CardHeader className="pb-2">
+              <RotateCcw className="mb-2 size-4 text-primary" aria-hidden="true" />
+              <CardTitle className="text-base font-semibold">Immediate revocation</CardTitle>
+            </CardHeader>
+            <CardContent className="text-sm leading-relaxed text-muted-foreground">
+              No presigned URLs, no public links, and no cached responses. Revoking access stops
+              every path on the very next request.
+            </CardContent>
+          </Card>
+
+          <Card className="border-border shadow-none">
+            <CardHeader className="pb-2">
+              <FileCheck2 className="mb-2 size-4 text-primary" aria-hidden="true" />
+              <CardTitle className="text-base font-semibold">Append-only audit</CardTitle>
+            </CardHeader>
+            <CardContent className="text-sm leading-relaxed text-muted-foreground">
+              Uploads, shares, revocations, views, downloads, and logins are hash-chained in
+              Postgres. Entries cannot be edited or deleted.
+            </CardContent>
+          </Card>
+        </section>
+      </PageContainer>
+    </div>
+  );
+}
