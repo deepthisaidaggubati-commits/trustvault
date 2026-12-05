@@ -11,14 +11,25 @@
     "start": "next start",
     "lint": "eslint .",
     "typecheck": "next typegen && tsc --noEmit",
-    "format": "prettier --write ."
+    "format": "prettier --write .",
+    "db:generate": "drizzle-kit generate",
+    "db:migrate": "dotenv-cli -e .env.local -- drizzle-kit migrate",
+    "db:migrate:prod": "dotenv-cli -e .env.prod-admin.local -- drizzle-kit migrate",
+    "db:app-role": "dotenv-cli -e .env.local -- tsx scripts/db/set-app-role-password.ts",
+    "db:app-role:prod": "dotenv-cli -e .env.prod-admin.local -- tsx scripts/db/set-app-role-password.ts",
+    "admin:promote": "dotenv-cli -e .env.local -- tsx scripts/admin/promote.ts",
+    "admin:promote:prod": "dotenv-cli -e .env.prod-admin.local -- tsx scripts/admin/promote.ts",
+    "audit:verify": "dotenv-cli -e .env.local -- tsx scripts/audit/verify.ts",
+    "audit:verify:prod": "dotenv-cli -e .env.prod-admin.local -- tsx scripts/audit/verify.ts"
   },
   "dependencies": {
     "class-variance-authority": "^0.7.1",
     "cn": "^0.5.2",
+    "drizzle-orm": "^0.45.4",
     "lucide-react": "^1.88.0",
     "next": "16.5.0",
     "next-themes": "^0.4.6",
+    "pg": "^8.23.1",
     "radix-ui": "^1.8.2",
     "react": "19.3.1",
     "react-dom": "19.3.1",
@@ -30,14 +41,20 @@
   },
   "devDependencies": {
     "@tailwindcss/turbopack": "4.3.3",
-    "@types/node": "^20",
+    "@types/node": "^24.19.4",
+    "@types/pg": "^8.23.1",
     "@types/react": "^19",
     "@types/react-dom": "^19",
+    "dotenv": "^18.0.10",
+    "dotenv-cli": "^11.1.0",
+    "drizzle-kit": "^0.31.11",
     "eslint": "^10",
     "eslint-config-next": "16.5.0",
     "prettier": "^3.10.2",
     "prettier-plugin-tailwindcss": "^0.8.1",
     "tailwindcss": "4.3.3",
-    "typescript": "^5"
+    "tsx": "^4.23.15",
+    "typescript": "^5",
+    "vitest": "^5.1.2"
   }
 }
