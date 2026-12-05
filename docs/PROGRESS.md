@@ -16,7 +16,7 @@ Plan: [docs/IMPLEMENTATION_PLAN.md](IMPLEMENTATION_PLAN.md)
 | P1.4 | Design system, app shell and landing page | done | 2026-12-05 | Added shadcn/ui (Radix + zinc + emerald-600/500), `SiteHeader`, `PageContainer`, `not-found.tsx`, landing page `(public)/page.tsx`; lint, typecheck & build pass |
 | P1.5 | Baseline security headers, `/api/health`, Vercel region | done | 2026-12-05 | Added security headers + `poweredByHeader: false` in `next.config.ts`, `/api/health`, `vercel.json` pinned to `cle1` (`us-east-2`) |
 | P1.6 | CI workflow skeleton (lint, typecheck, build) | done | 2026-12-05 | Added `.github/workflows/ci.yml` on `push`/`pull_request` (Node 24, `npm ci`, lint, typecheck, build) |
-| P1.7 | First Vercel deploy (STOP: human) | todo | | |
+| P1.7 | First Vercel deploy (STOP: human) | done | 2026-12-05 | Live at `https://trustvault-mcp8.vercel.app` (verified on commit `406e061`): `GET /` 200, `GET /api/health` 200 `{"ok":true}`, all baseline security headers verified, 0 secrets in 8 client JS bundles, repo private (HTTP 404 unauthenticated). CI run status on private repo requires GitHub UI confirmation. |
 | P2.1 | Drizzle config and Postgres client | todo | | |
 | P2.2 | Database schema and initial migration | todo | | |
 | P2.3 | Append-only audit log + hash-chain migration | todo | | |
