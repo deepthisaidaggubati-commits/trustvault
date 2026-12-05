@@ -1,0 +1,69 @@
+# TrustVault — Progress Ledger
+
+Single source of truth for step execution status.
+Plan: [docs/IMPLEMENTATION_PLAN.md](IMPLEMENTATION_PLAN.md)
+
+| Step | Title | Status | Date | Notes |
+|---|---|---|---|---|
+| P0.1 | Collect user inputs (repo, Neon, region, git identity, co-author) | done | 2026-12-05 | Private repo confirmed, git identity `deepthisaidaggubati`, no co-author trailer, single Neon DB (`us-east-2`), no dev branch |
+| P0.2 | Verify local tooling (Node, npm, git) | done | 2026-12-05 | Node v24.12.0, npm 11.6.2, git 2.52.0 |
+| P0.3 | Organize existing files into `docs/` | done | 2026-12-05 | Moved `ps.md` -> `docs/problem-statement.md`, `IMPLEMENTATION_PLAN.md` -> `docs/IMPLEMENTATION_PLAN.md` |
+| P0.4 | Create ledger and rule files | done | 2026-12-05 | Created `.gitignore`, `docs/PROGRESS.md`, `AGENTS.md`, `CLAUDE.md`, `PROMPTS.md`, `THREATS.md` |
+| P0.5 | First commit and push to private GitHub repo | done | 2026-12-05 | Initial commit on `main` |
+| P1.1 | Scaffold Next.js (TypeScript, App Router, Tailwind) | todo | | |
+| P1.2 | Tooling (strict TS, Prettier, ESLint import boundary) | todo | | |
+| P1.3 | Environment validation (`src/lib/env.ts`, `.env.example`) | todo | | |
+| P1.4 | Design system, app shell and landing page | todo | | |
+| P1.5 | Baseline security headers, `/api/health`, Vercel region | todo | | |
+| P1.6 | CI workflow skeleton (lint, typecheck, build) | todo | | |
+| P1.7 | First Vercel deploy (STOP: human) | todo | | |
+| P2.1 | Drizzle config and Postgres client | todo | | |
+| P2.2 | Database schema and initial migration | todo | | |
+| P2.3 | Append-only audit log + hash-chain migration | todo | | |
+| P2.4 | Least-privilege app role and grants | todo | | |
+| P2.5 | Audit writer and DB immutability tests | todo | | |
+| P2.6 | Wire production DB health & Vercel env vars (STOP: human) | todo | | |
+| P2.7 | CI Postgres service & DB tests | todo | | |
+| P3.1 | Argon2id password hashing | todo | | |
+| P3.2 | Server-side sessions and cookies | todo | | |
+| P3.3 | HTTP error mapping, response helpers, origin/meta guards, zod schemas | todo | | |
+| P3.4 | Auth routes (signup, login, logout, me) + rate limit + audit | todo | | |
+| P3.5 | Auth UI pages (`/login`, `/signup`) and `(app)` layout guard | todo | | |
+| P3.6 | Playwright API harness and T-AUTH tests | todo | | |
+| P3.7 | Update THREATS.md for auth & live auth check | todo | | |
+| P4.1 | File encryption at rest (AES-256-GCM with AAD = document id) | todo | | |
+| P4.2 | Upload validation (4 MB cap, magic bytes, UTF-8 text, filename sanitize) | todo | | |
+| P4.3 | Authorization core (`can()` + `resolveAccess()`) and policy unit tests | todo | | |
+| P4.4 | Documents service with transactional audit | todo | | |
+| P4.5 | Document API routes (upload, list, metadata, view, download, delete) | todo | | |
+| P4.6 | Documents UI (`/documents`, upload dialog, `/documents/[id]`) | todo | | |
+| P4.7 | Security tests for G1 and upload safety | todo | | |
+| P5.1 | Shares service (grant, change permission, revoke by `(doc, grantee)`) | todo | | |
+| P5.2 | Sharing API routes | todo | | |
+| P5.3 | Shared-with-me UI (`/shared`) and Share management panel | todo | | |
+| P5.4 | Security tests for G1 (rest), G2, G3, G4 | todo | | |
+| P6.1 | Audit read service & chain verification service | todo | | |
+| P6.2 | Read-only audit API endpoints | todo | | |
+| P6.3 | CLI-only admin bootstrap script (STOP: human email) | todo | | |
+| P6.4 | Audit trail UI (`/audit`, detail Audit tab, `/admin`) | todo | | |
+| P6.5 | Security & DB tests for G5 and admin actions | todo | | |
+| P7.1 | UI consistency, states, accessibility and 360px responsive polish | todo | | |
+| P7.2 | Browser E2E happy-path and revocation test | todo | | |
+| P8.1 | Nonce-based Content Security Policy | todo | | |
+| P8.2 | Fetch-Metadata isolation and HTTP method hygiene tests | todo | | |
+| P8.3 | Dependency audit and git history secret scan | todo | | |
+| P8.4 | Attack production deployment (`BASE_URL` Playwright run + chain verify) | todo | | |
+| P8.5 | Manual exploratory pass and THREATS.md verification log | todo | | |
+| P8.6 | Stretch: Postgres RLS (only if >= 12h remain before deadline) | todo | | |
+| P9.1 | Finalize `THREATS.md` | todo | | |
+| P9.2 | Write `README.md` | todo | | |
+| P9.3 | Write `docs/ARCHITECTURE.md` | todo | | |
+| P9.4 | Finalize `PROMPTS.md` (STOP: human) | todo | | |
+| P9.5 | Write `docs/DEMO.md` + record demo video | todo | | |
+| P9.6 | Final pre-submission checks and tag `v1.0.0` | todo | | |
+| P9.7 | Make GitHub repo public after 2026-12-11 09:00 (STOP: human) | todo | | |
+
+## Deviations
+- **Single Neon database (no `dev` branch):** Per user instruction in P0.1, only a single Neon Postgres database (`us-east-2`, URL ending in `ep-cold-haze-beu3h9to-pooler.c-9.us-east-2.aws.neon.tech`) is used without a separate `dev` branch. Security property impact: CI uses its own ephemeral Postgres 17 container (`P2.7`); local dev/test commands must take care not to leave broken audit chains on the shared database (e.g. `T-G5-06` tamper test runs inside a rolled-back transaction).
+- **Neon region (`us-east-2`):** User's Neon instance is in `us-east-2` (AWS US East Ohio) rather than `ap-southeast-1`; `vercel.json` will pin Vercel to `cle1` (Cleveland / `us-east-2`) or `iad1` (US East) instead of `sin1`.
+- **No `Co-authored-by:` trailer:** Per user instruction in P0.1, commits use only the human's git identity without an AI co-author trailer.

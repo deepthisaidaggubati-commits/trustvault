@@ -1,0 +1,49 @@
+# THREATS.md — TrustVault Threat Model
+
+## 1. Methodology
+STRIDE analysis across all system boundaries (browser, Next.js Route Handlers / Server Components, Services layer, Postgres / `trustvault_app` role, encrypted blob storage, and append-only `audit_log`), paired with an attack tree for the primary adversary goal (*"read, download, or tamper with a document or audit entry I am not authorized to touch"*), mapped to OWASP Top 10 (A01 Broken Access Control) and OWASP ASVS controls.
+
+## 2. Threat Matrix
+
+| ID | Threat (STRIDE) | Attack path | Control | Code location | Tests | Status |
+|---|---|---|---|---|---|---|
+| TH-01 | IDOR by guessing or changing the id (I, E) | `/api/documents/<other id>/download` | `resolveAccess()` + `can()`; uniform 404; UUIDs | *TBD (P4)* | T-G1-01, T-G1-03 | planned |
+| TH-02 | Direct API calls bypassing UI (E) | curl/Postman | All checks in services; UI is cosmetic | *TBD (P4)* | T-G1-*, T-G3-* | planned |
+| TH-03 | Client-side tricks: edit hidden fields, JS, permission values (T, E) | DevTools | Server derives permission from DB only; zod enums | *TBD (P3–P5)* | T-G3-02, T-AUTH-07 | planned |
+| TH-04 | Middleware bypass (CVE-2025-29927 class) (E) | `x-middleware-subrequest` header | No authz in middleware/proxy | *TBD (P3–P4)* | T-AUTH-10 | planned |
+| TH-05 | Stale access through a cached response (I) | CDN/browser cache after revoke | `no-store`, dynamic routes, `Vary: Cookie` | *TBD (P4)* | T-G1-09, T-G2-01 | planned |
+| TH-06 | Bearer URL outliving revoke (E) | Presigned/share-token URL | None exist; bytes proxied through authz | *TBD (P4)* | T-G2-01, design | planned |
+| TH-07 | Stale permissions in the session (E) | JWT with embedded perms | Opaque session; perms read per request | *TBD (P3)* | T-G2-05 | planned |
+| TH-08 | Grantee escalation: re-share, upgrade (E) | POST share as grantee | `manage` = owner/admin | *TBD (P5)* | T-G3-02, T-G3-03 | planned |
+| TH-09 | Managing another user's doc by naming its id (E) | POST/DELETE share, DELETE doc | `manage` checked against DB owner | *TBD (P4–P5)* | T-G4-01..03 | planned |
+| TH-10 | Share-id IDOR on revoke (E) | DELETE `/shares/<someone's share id>` | Revoke keyed by `(doc, grantee)` after owner check | *TBD (P5)* | T-G4-02 | planned |
+| TH-11 | Session theft through XSS (S, I) | Inject script | HttpOnly cookie; React escaping; CSP; no user HTML | *TBD (P3, P8)* | T-HDR-01, T-UP-04 | planned |
+| TH-12 | Stored XSS through uploaded HTML/SVG (E) | Upload + view inline | Allowlist, magic bytes, nosniff, CSP sandbox | *TBD (P4)* | T-UP-02, T-UP-04 | planned |
+| TH-13 | CSRF on mutations (T) | Cross-site form/fetch | SameSite=Lax + Origin/Sec-Fetch-Site check | *TBD (P3)* | T-AUTH-08 | planned |
+| TH-14 | Cross-site triggering of content requests (I, R) | `<img src=/download>` from another site | Fetch-Metadata isolation | *TBD (P4, P8)* | T-HDR-02 | planned |
+| TH-15 | Brute force / credential stuffing (S) | Password spraying | Rate limit + argon2id | *TBD (P3)* | T-AUTH-06 | planned |
+| TH-16 | Account enumeration (I) | Login responses/timing | Generic error + dummy hash (signup 409 accepted) | *TBD (P3)* | T-AUTH-02 | planned |
+| TH-17 | Session replay after logout / fixation (S) | Reuse an old cookie | Server-side delete; new token per login | *TBD (P3)* | T-AUTH-04, T-AUTH-05 | planned |
+| TH-18 | Mass assignment of role (E) | `role: admin` in signup | Explicit zod schema; role fixed to `user` | *TBD (P3)* | T-AUTH-07 | planned |
+| TH-19 | SQL injection (T, I) | Crafted ids/params | Parameterized Drizzle; uuid validation | *TBD (P2–P4)* | T-G1-03 | planned |
+| TH-20 | Audit edit/delete through the app (T, R) | Any API | No such code; role grants; triggers; GET-only routes | *TBD (P2, P6)* | T-G5-02..05 | planned |
+| TH-21 | Audit tampering by a DB-level actor (T, R) | Owner disables trigger + edits | Hash chain + head + verify; residual: full recompute | *TBD (P2, P6)* | T-G5-06 | planned |
+| TH-22 | Missing audit entries (R) | Action without a log | Same-tx write, fail closed; denials outside tx | *TBD (P2, P4)* | T-G5-01, T-G5-10 | planned |
+| TH-23 | Audit loss through cascading deletes (R) | Delete user/doc | No FKs from audit; soft-delete docs | *TBD (P2, P4)* | Schema review, T-G1-06 | planned |
+| TH-24 | Forged timestamps/actors (R) | Client-supplied fields | Trigger sets time; actor from session | *TBD (P2)* | T-G5-09 | planned |
+| TH-25 | Reading others' audit logs (I) | `/api/documents/<x>/audit` | `manage` required; scoped queries | *TBD (P6)* | T-G5-08, T-G1-04 | planned |
+| TH-26 | DB dump exposes files (I) | Leaked backup | AES-256-GCM, key outside DB, AAD = doc id | *TBD (P4)* | T-UP-05 | planned |
+| TH-27 | Secrets in the repo (I) | Public repo after deadline | `.gitignore`, env only, history scan | *TBD (P0, P8)* | P8.3 | planned |
+| TH-28 | DoS through huge uploads (D) | 1 GB POST | 4 MB cap, early Content-Length check | *TBD (P4)* | T-UP-01 | planned |
+| TH-29 | Race: revoke during an in-flight download (E) | Timing | Transaction snapshot; bounded window; residual | *TBD (P4–P5)* | Doc | planned |
+| TH-30 | Admin overreach (E, R) | Admin reads content | No admin content access; admin actions audited | *TBD (P4, P6)* | T-G1-07, T-G4-05 | planned |
+| TH-31 | Method confusion (HEAD/OPTIONS) (I, R) | HEAD -> side effects | Explicit 405 | *TBD (P4, P8)* | T-G1-10 | planned |
+| TH-32 | Clickjacking (T) | Framing the app | `frame-ancestors 'self'`, XFO | *TBD (P1, P8)* | T-HDR-01 | planned |
+| TH-33 | Over-privileged runtime DB credential (E) | App compromise | `trustvault_app` minimal grants; owner never deployed | *TBD (P2)* | T-G5-03 | planned |
+| TH-34 | Framework caching/prefetch leaks (I) | Static render, prefetch | `force-dynamic`, `prefetch={false}` | *TBD (P4)* | T-G1-09 | planned |
+
+## 3. Residual Risks & Honest Limitations
+*(To be completed during P4–P9)*
+
+## 4. Manual Verification Log
+*(To be completed during P8.5)*
