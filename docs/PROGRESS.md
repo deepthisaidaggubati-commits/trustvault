@@ -20,7 +20,7 @@ Plan: [docs/IMPLEMENTATION_PLAN.md](IMPLEMENTATION_PLAN.md)
 | P2.1 | Drizzle config and Postgres client | done | 2026-12-05 | Installed `drizzle-orm`, `pg`, `drizzle-kit`, `vitest`, `dotenv-cli`, `tsx`; added `drizzle.config.ts`, `src/server/db/client.ts`, DB npm scripts; `lint` & `typecheck` pass |
 | P2.2 | Database schema and initial migration | done | 2026-12-05 | Defined schema + generated `drizzle/0000_init.sql`; verified 0 FKs on `audit_log` and partial unique index `WHERE revoked_at IS NULL` |
 | P2.3 | Append-only audit log + hash-chain migration | done | 2026-12-05 | Created `drizzle/0001_audit_append_only.sql` with `audit_chain_head`, SHA-256 chain triggers, mutation-blocking triggers, and `audit_verify_chain()` |
-| P2.4 | Least-privilege app role and grants | todo | | |
+| P2.4 | Least-privilege app role and grants | done | 2026-12-05 | Added `drizzle/0002_app_role_grants.sql` and `scripts/db/set-app-role-password.ts`; migrated Neon DB; `trustvault_app` connects via pooler and fails `UPDATE audit_log` with `42501 permission denied` |
 | P2.5 | Audit writer and DB immutability tests | todo | | |
 | P2.6 | Wire production DB health & Vercel env vars (STOP: human) | todo | | |
 | P2.7 | CI Postgres service & DB tests | todo | | |
@@ -68,3 +68,4 @@ Plan: [docs/IMPLEMENTATION_PLAN.md](IMPLEMENTATION_PLAN.md)
 - **Neon region (`us-east-2`):** User's Neon instance is in `us-east-2` (AWS US East Ohio) rather than `ap-southeast-1`; `vercel.json` will pin Vercel to `cle1` (Cleveland / `us-east-2`) or `iad1` (US East) instead of `sin1`.
 - **No `Co-authored-by:` trailer:** Per user instruction in P0.1, commits use only the human's git identity without an AI co-author trailer.
 - **Next.js 16.5.0 `cacheComponents` disabled (`P1.4`):** `create-next-app@latest` (Next 16.5.0) added `cacheComponents: true` and `partialPrefetching: true` to `next.config.ts`. Disabled both because `cacheComponents` forbids `export const runtime = 'nodejs'` / `dynamic = 'force-dynamic'` and keeps visited routes alive via `<Activity>`, which conflicts with rule M4 (no caching/prefetching of user-specific state).
+- **Node 24 Happy Eyeballs timeout & `dotenv-cli` (`P2.1`/`P2.4`):** Node 24's `autoSelectFamilyAttemptTimeout` (250 ms) timed out on cross-region Neon handshakes from India to `us-east-2`; set `setDefaultAutoSelectFamilyAttemptTimeout(5000)` in `drizzle.config.ts`, `src/server/db/client.ts`, and CLI scripts. Also invoked `dotenv-cli` explicitly in `package.json` because `dotenv` v17 provides a conflicting `dotenv` binary.
