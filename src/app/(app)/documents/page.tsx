@@ -1,18 +1,43 @@
+import { Suspense } from 'react';
 import { redirect } from 'next/navigation';
 import { DocumentTable } from '@/components/document-table';
+import { Skeleton } from '@/components/ui/skeleton';
 import { UploadDialog } from '@/components/upload-dialog';
 import { listOwned } from '@/server/services/documents';
 import { getCurrentUser } from '@/server/services/users';
 
 export const dynamic = 'force-dynamic';
 
-export default async function DocumentsPage() {
+async function OwnedDocumentsSection() {
   const user = await getCurrentUser();
   if (!user) {
     redirect('/login');
   }
 
   const docs = await listOwned(user);
+  return <DocumentTable documents={docs} />;
+}
+
+function DocumentsTableSkeleton() {
+  return (
+    <div
+      className="border-border space-y-3 rounded-md border p-4"
+      aria-busy="true"
+      aria-label="Loading documents"
+    >
+      <Skeleton className="h-8 w-full" />
+      <Skeleton className="h-10 w-full" />
+      <Skeleton className="h-10 w-full" />
+      <Skeleton className="h-10 w-full" />
+    </div>
+  );
+}
+
+export default async function DocumentsPage() {
+  const user = await getCurrentUser();
+  if (!user) {
+    redirect('/login');
+  }
 
   return (
     <div className="space-y-6">
@@ -28,7 +53,11 @@ export default async function DocumentsPage() {
         <UploadDialog />
       </div>
 
-      <DocumentTable documents={docs} />
+      {/* Use Suspense here instead of documents/loading.tsx so /documents/[id]
+          still sends a true HTTP 404 before streaming when notFound() runs. */}
+      <Suspense fallback={<DocumentsTableSkeleton />}>
+        <OwnedDocumentsSection />
+      </Suspense>
     </div>
   );
 }
