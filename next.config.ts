@@ -25,6 +25,8 @@ const nextConfig: NextConfig = {
   // Explicitly do not enable cacheComponents or partialPrefetching so dynamic = 'force-dynamic'
   // and runtime = 'nodejs' work cleanly and no user-specific views or routes are cached/preserved.
   poweredByHeader: false,
+  // Keep native Argon2id addon external so Turbopack/Vercel loads the platform binary cleanly.
+  serverExternalPackages: ['@node-rs/argon2'],
   async headers() {
     return [
       {
