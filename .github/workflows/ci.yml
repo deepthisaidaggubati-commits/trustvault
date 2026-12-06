@@ -8,8 +8,24 @@ on:
 jobs:
   verify:
     runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: trustvault_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
     env:
-      DATABASE_URL: postgresql://trustvault_app:ci_dummy_password@localhost:5432/trustvault_test
+      DATABASE_URL_OWNER: postgres://postgres:postgres@localhost:5432/trustvault_test
+      APP_DB_PASSWORD: ci_app_password_0123456789abcdef
+      DATABASE_URL: postgres://trustvault_app:ci_app_password_0123456789abcdef@localhost:5432/trustvault_test
       FILE_ENCRYPTION_KEY: AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=
       APP_ORIGINS: http://localhost:3100
     steps:
@@ -30,6 +46,18 @@ jobs:
 
       - name: Typecheck
         run: npm run typecheck
+
+      - name: Migrate database
+        run: npx drizzle-kit migrate
+
+      - name: Configure app database role
+        run: npx tsx scripts/db/set-app-role-password.ts
+
+      - name: Unit tests
+        run: npm run test:unit
+
+      - name: Database tests
+        run: npx vitest run --project db
 
       - name: Build
         run: npm run build
