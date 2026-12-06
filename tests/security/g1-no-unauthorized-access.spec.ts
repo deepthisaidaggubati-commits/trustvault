@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import { expect, request, test } from '@playwright/test';
-import { getBaseURL, newUser, uploadDoc } from './helpers';
+import { getBaseURL, newUser, shareDoc, uploadDoc } from './helpers';
 
 const SAMPLE_PDF = Buffer.from(
   '%PDF-1.4\n1 0 obj\n<<>>\nendobj\n%%EOF\n',
@@ -226,5 +226,52 @@ test.describe('G1 No Unauthorized Access & G4 Owner-Only Delete (P4.7)', () => {
     expect(crossSite.status()).toBe(403);
 
     await alice.ctx.dispose();
+  });
+
+  test('T-G1-04 & T-G1-08: stranger gets 404 on /shares, and C cannot use a share granted to B', async () => {
+    const alice = await newUser('g1-s-a');
+    const bob = await newUser('g1-s-b');
+    const charlie = await newUser('g1-s-c');
+
+    const docId = await uploadDoc(alice.ctx, {
+      name: 'shared-to-b.txt',
+      mimeType: 'text/plain',
+      buffer: Buffer.from('only for bob', 'utf8'),
+    });
+
+    expect(await shareDoc(alice.ctx, docId, bob.email, 'download')).toBe(201);
+
+    // T-G1-04: Charlie gets 404 on /shares list and POST /shares.
+    expect(
+      (await charlie.ctx.get(`/api/documents/${docId}/shares`)).status(),
+    ).toBe(404);
+    expect(await shareDoc(charlie.ctx, docId, charlie.email, 'view')).toBe(404);
+
+    // T-G1-08: Charlie cannot access metadata, view, or download using Bob's shared document ID.
+    expect((await charlie.ctx.get(`/api/documents/${docId}`)).status()).toBe(
+      404,
+    );
+    expect(
+      (await charlie.ctx.get(`/api/documents/${docId}/view`)).status(),
+    ).toBe(404);
+    expect(
+      (await charlie.ctx.get(`/api/documents/${docId}/download`)).status(),
+    ).toBe(404);
+
+    // T-G1-06 (grantee): Deleting document immediately returns 404 for former grantee Bob.
+    expect(
+      (await bob.ctx.get(`/api/documents/${docId}/download`)).status(),
+    ).toBe(200);
+    expect((await alice.ctx.delete(`/api/documents/${docId}`)).status()).toBe(
+      204,
+    );
+    expect(
+      (await bob.ctx.get(`/api/documents/${docId}/download`)).status(),
+    ).toBe(404);
+    expect((await bob.ctx.get(`/api/documents/${docId}`)).status()).toBe(404);
+
+    await alice.ctx.dispose();
+    await bob.ctx.dispose();
+    await charlie.ctx.dispose();
   });
 });

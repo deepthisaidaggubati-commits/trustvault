@@ -74,3 +74,24 @@ export async function uploadDoc(
   const body = (await res.json()) as { id: string };
   return body.id;
 }
+
+export async function shareDoc(
+  ctx: APIRequestContext,
+  docId: string,
+  email: string,
+  permission: 'view' | 'download',
+): Promise<number> {
+  const res = await ctx.post(`/api/documents/${docId}/shares`, {
+    data: { email, permission },
+  });
+  return res.status();
+}
+
+export async function revokeDoc(
+  ctx: APIRequestContext,
+  docId: string,
+  granteeId: string,
+): Promise<number> {
+  const res = await ctx.delete(`/api/documents/${docId}/shares/${granteeId}`);
+  return res.status();
+}

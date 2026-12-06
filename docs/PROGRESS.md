@@ -43,7 +43,7 @@ Plan: [docs/IMPLEMENTATION_PLAN.md](IMPLEMENTATION_PLAN.md)
 | P5.1 | Shares service (grant, change permission, revoke by `(doc, grantee)`) | done | 2026-12-06 | Added `src/server/services/shares.ts`, `shareInputSchema` in `src/lib/validation.ts`, and `tests/db/shares.test.ts` |
 | P5.2 | Sharing API routes | done | 2026-12-06 | Added `GET/POST /api/documents/[id]/shares` and `DELETE /api/documents/[id]/shares/[granteeId]` (scoped by `(documentId, granteeId)`) |
 | P5.3 | Shared-with-me UI (`/shared`) and Share management panel | done | 2026-12-06 | Added `SharedTable` (`prefetch={false}`, responsive), `/shared` page, `SharePanel` (grant, update permission, AlertDialog revoke + `router.refresh()`), wired into `/documents/[id]` |
-| P5.4 | Security tests for G1 (rest), G2, G3, G4 | todo | | |
+| P5.4 | Security tests for G1 (rest), G2, G3, G4 | done | 2026-12-06 | Added `T-G1-04,08`, `g2-revocation.spec.ts` (`T-G2-01..06`), `g3-permission-levels.spec.ts` (`T-G3-01..05`), `g4-owner-only.spec.ts` (`T-G4-01..04,06`), updated `THREATS.md`; verified locally and on prod |
 | P6.1 | Audit read service & chain verification service | todo | | |
 | P6.2 | Read-only audit API endpoints | todo | | |
 | P6.3 | CLI-only admin bootstrap script (STOP: human email) | todo | | |
