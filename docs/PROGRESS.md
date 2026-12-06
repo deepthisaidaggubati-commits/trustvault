@@ -37,7 +37,7 @@ Plan: [docs/IMPLEMENTATION_PLAN.md](IMPLEMENTATION_PLAN.md)
 | P4.3 | Authorization core (`can()` + `resolveAccess()`) and policy unit tests | done | 2026-12-06 | Added `src/server/authz/policy.ts`, `src/server/authz/resolve-access.ts`, and `tests/unit/policy.test.ts` (`T-UNIT-POLICY` exhaustive matrix) |
 | P4.4 | Documents service with transactional audit | done | 2026-12-06 | Added `src/server/services/documents.ts` (`uploadDocument`, `listOwned`, `listSharedWithMe`, `getDocumentForActor`, `readDocumentContent`, `deleteDocument`) and `tests/db/documents.test.ts` |
 | P4.5 | Document API routes (upload, list, metadata, view, download, delete) | done | 2026-12-06 | Added `fetch-metadata.ts`, `content-response.ts` (RFC 6266, `nosniff`, CSP sandbox, `no-store`), and `/api/documents` + `[id]` + `view`/`download` routes (`HEAD` -> 405) |
-| P4.6 | Documents UI (`/documents`, upload dialog, `/documents/[id]`) | todo | | |
+| P4.6 | Documents UI (`/documents`, upload dialog, `/documents/[id]`) | done | 2026-12-06 | Added `UploadDialog`, `DocumentTable` (`prefetch={false}`, responsive 360px), `DocumentPreview`, `DeleteDocumentDialog`, `/documents`, and `/documents/[id]` |
 | P4.7 | Security tests for G1 and upload safety | todo | | |
 | P5.1 | Shares service (grant, change permission, revoke by `(doc, grantee)`) | todo | | |
 | P5.2 | Sharing API routes | todo | | |

@@ -1,45 +1,34 @@
 import { redirect } from 'next/navigation';
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from '@/components/ui/card';
+import { DocumentTable } from '@/components/document-table';
+import { UploadDialog } from '@/components/upload-dialog';
+import { listOwned } from '@/server/services/documents';
 import { getCurrentUser } from '@/server/services/users';
 
 export const dynamic = 'force-dynamic';
 
-export default async function DocumentsPlaceholderPage() {
+export default async function DocumentsPage() {
   const user = await getCurrentUser();
   if (!user) {
     redirect('/login');
   }
 
+  const docs = await listOwned(user);
+
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="text-2xl font-semibold tracking-tight">My Documents</h1>
-        <p className="text-muted-foreground text-sm">
-          Signed in as{' '}
-          <span className="text-foreground font-mono">{user.email}</span>
-        </p>
+      <div className="flex flex-wrap items-center justify-between gap-4">
+        <div className="space-y-1">
+          <h1 className="text-2xl font-semibold tracking-tight">
+            My Documents
+          </h1>
+          <p className="text-muted-foreground text-sm">
+            Only you can see this until you share it.
+          </p>
+        </div>
+        <UploadDialog />
       </div>
 
-      <Card className="border-border shadow-none">
-        <CardHeader>
-          <CardTitle className="text-base font-semibold">
-            Vault ready for Phase 4
-          </CardTitle>
-          <CardDescription>
-            Authentication is active. Document upload, encryption, viewing, and
-            sharing will be enabled in Phase 4 and Phase 5.
-          </CardDescription>
-        </CardHeader>
-        <CardContent className="text-muted-foreground text-sm">
-          Your session is stored server-side and scoped by an HttpOnly cookie.
-        </CardContent>
-      </Card>
+      <DocumentTable documents={docs} />
     </div>
   );
 }
