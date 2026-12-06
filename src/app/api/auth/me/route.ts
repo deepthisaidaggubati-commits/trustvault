@@ -1,4 +1,4 @@
-import { requireUser } from '@/server/auth/current-user';
+import { requireUser } from '@/server/services/users';
 import { toResponse } from '@/server/http/errors';
 import { json } from '@/server/http/respond';
 

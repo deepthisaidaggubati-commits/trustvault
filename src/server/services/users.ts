@@ -12,6 +12,7 @@ import {
   createSession,
   deleteSessionByToken,
 } from '@/server/auth/session';
+export { getCurrentUser, requireUser } from '@/server/auth/current-user';
 import { HttpError } from '@/server/http/errors';
 import { isLoginRateLimited } from '@/server/security/rate-limit';
 import { type RequestMeta } from '@/server/security/request-meta';
