@@ -29,3 +29,32 @@ export const shareInputSchema = z.object({
   email: emailSchema,
   permission: sharePermissionSchema,
 });
+
+export const AUDIT_ACTIONS = [
+  'user.signup',
+  'user.login',
+  'user.login_failed',
+  'user.logout',
+  'document.upload',
+  'document.view',
+  'document.download',
+  'document.delete',
+  'share.grant',
+  'share.update',
+  'share.revoke',
+  'access.denied',
+] as const;
+
+export const auditActionSchema = z.enum(AUDIT_ACTIONS);
+
+const emptyToUndefined = (value: unknown) =>
+  value === '' || value === null || value === undefined ? undefined : value;
+
+// Keyset cursor (seq > 0) and optional action filter; unknown query keys are stripped.
+export const auditQuerySchema = z.object({
+  cursor: z.preprocess(
+    emptyToUndefined,
+    z.coerce.number().int().positive().max(Number.MAX_SAFE_INTEGER).optional(),
+  ),
+  action: z.preprocess(emptyToUndefined, auditActionSchema.optional()),
+});

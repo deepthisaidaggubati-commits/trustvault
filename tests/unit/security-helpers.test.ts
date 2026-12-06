@@ -1,5 +1,10 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { isUuid, sharePermissionSchema, signupSchema } from '@/lib/validation';
+import {
+  auditQuerySchema,
+  isUuid,
+  sharePermissionSchema,
+  signupSchema,
+} from '@/lib/validation';
 
 const VALID_KEY = 'AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=';
 
@@ -97,5 +102,27 @@ describe('validation and security helpers (P3.3)', () => {
     await expect(forbidden.json()).resolves.toEqual({
       error: 'forbidden_origin',
     });
+  });
+
+  it('validates audit query params with positive cursor and strict action enum', () => {
+    expect(auditQuerySchema.parse({ cursor: '', action: '' })).toEqual({
+      cursor: undefined,
+      action: undefined,
+    });
+    expect(
+      auditQuerySchema.parse({
+        cursor: '42',
+        action: 'document.view',
+        extra: 'ignored',
+      }),
+    ).toEqual({
+      cursor: 42,
+      action: 'document.view',
+    });
+    expect(auditQuerySchema.safeParse({ cursor: '0' }).success).toBe(false);
+    expect(auditQuerySchema.safeParse({ cursor: 'abc' }).success).toBe(false);
+    expect(auditQuerySchema.safeParse({ action: 'user.delete' }).success).toBe(
+      false,
+    );
   });
 });
