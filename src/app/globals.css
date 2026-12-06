@@ -38,8 +38,8 @@
   --card-foreground: #09090b;
   --popover: #ffffff;
   --popover-foreground: #09090b;
-  /* Emerald-600 primary accent for secure actions and valid states */
-  --primary: #059669;
+  /* Emerald-700 primary accent ensures >= 4.5:1 contrast with white button/badge text */
+  --primary: #047857;
   --primary-foreground: #ffffff;
   --secondary: #f4f4f5;
   --secondary-foreground: #18181b;
@@ -47,12 +47,12 @@
   --muted-foreground: #52525b;
   --accent: #f4f4f5;
   --accent-foreground: #18181b;
-  /* Red-600 for destructive actions and errors */
+  /* Red-600 for destructive actions and errors (>= 4.5:1 with white and on white) */
   --destructive: #dc2626;
   --destructive-foreground: #ffffff;
   --border: #e4e4e7;
   --input: #e4e4e7;
-  --ring: #059669;
+  --ring: #047857;
   --radius: 0.5rem;
 }
 
@@ -64,7 +64,7 @@
     --card-foreground: #fafafa;
     --popover: #18181b;
     --popover-foreground: #fafafa;
-    /* Emerald-500 in dark mode for >= 4.5:1 contrast */
+    /* Emerald-500 in dark mode with deep emerald foreground (>= 4.5:1 contrast) */
     --primary: #10b981;
     --primary-foreground: #052e16;
     --secondary: #27272a;
@@ -73,8 +73,8 @@
     --muted-foreground: #a1a1aa;
     --accent: #27272a;
     --accent-foreground: #fafafa;
-    --destructive: #ef4444;
-    --destructive-foreground: #fafafa;
+    --destructive: #f87171;
+    --destructive-foreground: #450a0a;
     --border: #27272a;
     --input: #27272a;
     --ring: #10b981;

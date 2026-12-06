@@ -181,6 +181,7 @@ export function SharePanel({
         <form onSubmit={handleShareSubmit} className="space-y-3" noValidate>
           {error && (
             <div
+              id="share-error"
               role="alert"
               className="border-destructive/40 bg-destructive/10 text-destructive rounded-md border px-3 py-2 text-xs"
             >
@@ -198,6 +199,8 @@ export function SharePanel({
               onChange={(e) => setEmail(e.target.value)}
               disabled={submitting}
               maxLength={254}
+              aria-invalid={Boolean(error)}
+              aria-describedby={error ? 'share-error' : undefined}
             />
           </div>
 
@@ -303,7 +306,7 @@ export function SharePanel({
                             <AlertDialogCancel>Cancel</AlertDialogCancel>
                             <AlertDialogAction
                               onClick={() => void handleRevoke(item)}
-                              className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+                              className="bg-red-600 text-white hover:bg-red-700 focus-visible:ring-red-600/40"
                             >
                               Revoke
                             </AlertDialogAction>

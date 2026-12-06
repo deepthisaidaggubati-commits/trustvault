@@ -234,7 +234,14 @@ export function UploadDialog({
                 <span>Encrypting &amp; uploading</span>
                 <span>{progress}%</span>
               </div>
-              <div className="bg-secondary h-1.5 w-full overflow-hidden rounded-full">
+              <div
+                role="progressbar"
+                aria-label="Upload progress"
+                aria-valuemin={0}
+                aria-valuemax={100}
+                aria-valuenow={progress}
+                className="bg-secondary h-1.5 w-full overflow-hidden rounded-full"
+              >
                 <div
                   className="bg-primary h-full transition-all"
                   style={{ width: `${progress}%` }}

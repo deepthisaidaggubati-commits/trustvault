@@ -19,6 +19,9 @@ export function DocumentPreview({
     content: string | null;
     error: string | null;
   }>({ content: null, error: null });
+  const [imageState, setImageState] = useState<'loading' | 'loaded' | 'error'>(
+    'loading',
+  );
 
   useEffect(() => {
     if (!canView || mimeType !== 'text/plain') return;
@@ -65,13 +68,32 @@ export function DocumentPreview({
   const viewUrl = `/api/documents/${documentId}/view`;
 
   if (mimeType.startsWith('image/')) {
+    if (imageState === 'error') {
+      return (
+        <div
+          role="alert"
+          className="border-destructive/40 bg-destructive/10 text-destructive rounded-md border px-4 py-3 text-sm"
+        >
+          Unable to load image preview.
+        </div>
+      );
+    }
     return (
-      <div className="border-border bg-muted/20 flex items-center justify-center overflow-hidden rounded-md border p-4">
+      <div className="border-border bg-muted/20 relative flex min-h-48 items-center justify-center overflow-hidden rounded-md border p-4">
+        {imageState === 'loading' && (
+          <Skeleton className="h-64 w-full rounded-md" />
+        )}
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
           src={viewUrl}
           alt={filename}
-          className="max-h-[600px] w-auto rounded object-contain"
+          onLoad={() => setImageState('loaded')}
+          onError={() => setImageState('error')}
+          className={
+            imageState === 'loading'
+              ? 'sr-only'
+              : 'max-h-[600px] w-auto rounded object-contain'
+          }
         />
       </div>
     );

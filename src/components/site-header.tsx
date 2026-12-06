@@ -33,6 +33,7 @@ export function SiteHeader({ user }: { user?: HeaderUser | null }) {
         toast.error('Unable to sign out right now.');
         return;
       }
+      toast.success('Signed out.');
       router.push('/login');
       router.refresh();
     } catch {
@@ -76,6 +77,7 @@ export function SiteHeader({ user }: { user?: HeaderUser | null }) {
                   <Link
                     key={item.href}
                     href={item.href}
+                    prefetch={false}
                     className={cn(
                       'focus-visible:outline-ring rounded-md px-2.5 py-1.5 text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2',
                       active
@@ -98,7 +100,8 @@ export function SiteHeader({ user }: { user?: HeaderUser | null }) {
                 <Button
                   variant="outline"
                   size="sm"
-                  className="max-w-[180px] gap-2 sm:max-w-[240px]"
+                  aria-label="Account menu"
+                  className="max-w-[165px] gap-2 sm:max-w-[240px]"
                 >
                   <UserIcon className="size-3.5 shrink-0" aria-hidden="true" />
                   <span className="truncate font-mono text-xs">
@@ -125,7 +128,9 @@ export function SiteHeader({ user }: { user?: HeaderUser | null }) {
                     asChild
                     className="sm:hidden"
                   >
-                    <Link href={item.href}>{item.label}</Link>
+                    <Link href={item.href} prefetch={false}>
+                      {item.label}
+                    </Link>
                   </DropdownMenuItem>
                 ))}
                 <DropdownMenuSeparator />
