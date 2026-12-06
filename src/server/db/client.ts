@@ -16,10 +16,20 @@ const pool =
   new Pool({
     connectionString: env.DATABASE_URL,
     max: 5,
-    idleTimeoutMillis: 10_000,
+    // Short idle timeout + keepalive avoids picking up half-closed remote pooler sockets.
+    idleTimeoutMillis: 4_000,
     connectionTimeoutMillis: 15_000,
     keepAlive: true,
+    keepAliveInitialDelayMillis: 5_000,
   });
+
+// Handle idle backend disconnects (e.g. Neon pooler ECONNRESET) so pg-pool evicts
+// dead sockets instead of emitting an unhandled EventEmitter error.
+if (pool.listenerCount('error') === 0) {
+  pool.on('error', (err) => {
+    console.error('Postgres idle client error:', err.message);
+  });
+}
 
 if (process.env.NODE_ENV !== 'production') {
   globalForPool.__tvPool = pool;

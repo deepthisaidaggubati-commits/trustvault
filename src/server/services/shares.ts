@@ -41,8 +41,9 @@ export async function shareDocument(
   documentId: string,
   input: { email: string; permission: 'view' | 'download' },
   meta: RequestMeta,
+  executor: Pick<typeof db, 'transaction'> = db,
 ): Promise<ShareMutationResult> {
-  const result = await db.transaction(async (tx) => {
+  const result = await executor.transaction(async (tx) => {
     const resolved = await resolveAccess(tx, actor, documentId);
     if (!resolved) return { kind: 'not_found' as const };
     if (!can(resolved.access, 'manage')) return { kind: 'forbidden' as const };

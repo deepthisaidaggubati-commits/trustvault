@@ -48,7 +48,7 @@ Plan: [docs/IMPLEMENTATION_PLAN.md](IMPLEMENTATION_PLAN.md)
 | P6.2 | Read-only audit API endpoints | done | 2026-12-06 | Added GET-only `/api/documents/[id]/audit`, `/api/audit`, and `/api/admin/audit/verify`; `lint`, `typecheck`, `test:unit`, and `build` pass |
 | P6.3 | CLI-only admin bootstrap script (STOP: human email) | done | 2026-12-06 | Added `scripts/admin/promote.ts`; actual production account promotion deferred by user for later |
 | P6.4 | Audit trail UI (`/audit`, detail Audit tab, `/admin`) | done | 2026-12-06 | Added `AuditTable` (local time + UTC tooltip, filter, load more, responsive cards, `prefetch={false}`), `AdminVerifyCard`, `/audit`, `/admin` (server-enforced 403), and document Audit tab |
-| P6.5 | Security & DB tests for G5 and admin actions | todo | | |
+| P6.5 | Security & DB tests for G5 and admin actions | done | 2026-12-06 | Added `g5-audit.spec.ts` (`T-G5-01,02,08`, `T-AUTH-09`, `T-G1-04,07`, `T-G4-05`), `T-G5-10` fail-closed DB test, idle pool `ECONNRESET` fix in `client.ts`; updated `THREATS.md` & `README.md`; 21/21 unit, 13/13 DB, 31/31 local API green |
 | P7.1 | UI consistency, states, accessibility and 360px responsive polish | todo | | |
 | P7.2 | Browser E2E happy-path and revocation test | todo | | |
 | P8.1 | Nonce-based Content Security Policy | todo | | |
