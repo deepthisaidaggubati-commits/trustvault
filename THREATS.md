@@ -9,22 +9,22 @@ STRIDE analysis across all system boundaries (browser, Next.js Route Handlers / 
 |---|---|---|---|---|---|---|
 | TH-01 | IDOR by guessing or changing the id (I, E) | `/api/documents/<other id>/download` | `resolveAccess()` + `can()`; uniform 404; UUIDs | *TBD (P4)* | T-G1-01, T-G1-03 | planned |
 | TH-02 | Direct API calls bypassing UI (E) | curl/Postman | All checks in services; UI is cosmetic | *TBD (P4)* | T-G1-*, T-G3-* | planned |
-| TH-03 | Client-side tricks: edit hidden fields, JS, permission values (T, E) | DevTools | Server derives permission from DB only; zod enums | *TBD (P3–P5)* | T-G3-02, T-AUTH-07 | planned |
-| TH-04 | Middleware bypass (CVE-2025-29927 class) (E) | `x-middleware-subrequest` header | No authz in middleware/proxy | *TBD (P3–P4)* | T-AUTH-10 | planned |
+| TH-03 | Client-side tricks: edit hidden fields, JS, permission values (T, E) | DevTools | Server derives permission from DB only; zod enums | `src/lib/validation.ts` (`signupSchema`, `sharePermissionSchema`) | T-G3-02, T-AUTH-07 | partial (auth green; share/doc in P4–P5) |
+| TH-04 | Middleware bypass (CVE-2025-29927 class) (E) | `x-middleware-subrequest` header | No authz in middleware/proxy | `src/server/auth/current-user.ts`, `src/app/api/auth/*` | T-AUTH-10 | partial (auth green; doc routes in P4–P6) |
 | TH-05 | Stale access through a cached response (I) | CDN/browser cache after revoke | `no-store`, dynamic routes, `Vary: Cookie` | *TBD (P4)* | T-G1-09, T-G2-01 | planned |
 | TH-06 | Bearer URL outliving revoke (E) | Presigned/share-token URL | None exist; bytes proxied through authz | *TBD (P4)* | T-G2-01, design | planned |
-| TH-07 | Stale permissions in the session (E) | JWT with embedded perms | Opaque session; perms read per request | *TBD (P3)* | T-G2-05 | planned |
+| TH-07 | Stale permissions in the session (E) | JWT with embedded perms | Opaque session; perms read per request | `src/server/auth/session.ts` (`validateSessionToken`) | T-G2-05, T-AUTH-01 | partial (opaque DB sessions active; revoke test in P5) |
 | TH-08 | Grantee escalation: re-share, upgrade (E) | POST share as grantee | `manage` = owner/admin | *TBD (P5)* | T-G3-02, T-G3-03 | planned |
 | TH-09 | Managing another user's doc by naming its id (E) | POST/DELETE share, DELETE doc | `manage` checked against DB owner | *TBD (P4–P5)* | T-G4-01..03 | planned |
 | TH-10 | Share-id IDOR on revoke (E) | DELETE `/shares/<someone's share id>` | Revoke keyed by `(doc, grantee)` after owner check | *TBD (P5)* | T-G4-02 | planned |
-| TH-11 | Session theft through XSS (S, I) | Inject script | HttpOnly cookie; React escaping; CSP; no user HTML | *TBD (P3, P8)* | T-HDR-01, T-UP-04 | planned |
+| TH-11 | Session theft through XSS (S, I) | Inject script | HttpOnly cookie; React escaping; CSP; no user HTML | `src/server/auth/cookies.ts` (`sessionCookieOptions`) | T-HDR-01, T-UP-04, T-AUTH-03 | partial (HttpOnly cookie green; CSP in P8) |
 | TH-12 | Stored XSS through uploaded HTML/SVG (E) | Upload + view inline | Allowlist, magic bytes, nosniff, CSP sandbox | *TBD (P4)* | T-UP-02, T-UP-04 | planned |
-| TH-13 | CSRF on mutations (T) | Cross-site form/fetch | SameSite=Lax + Origin/Sec-Fetch-Site check | *TBD (P3)* | T-AUTH-08 | planned |
+| TH-13 | CSRF on mutations (T) | Cross-site form/fetch | SameSite=Lax + Origin/Sec-Fetch-Site check | `src/server/security/origin.ts` (`assertSameOriginForMutation`), `src/server/auth/cookies.ts` | T-AUTH-08 | implemented (T-AUTH-08 green) |
 | TH-14 | Cross-site triggering of content requests (I, R) | `<img src=/download>` from another site | Fetch-Metadata isolation | *TBD (P4, P8)* | T-HDR-02 | planned |
-| TH-15 | Brute force / credential stuffing (S) | Password spraying | Rate limit + argon2id | *TBD (P3)* | T-AUTH-06 | planned |
-| TH-16 | Account enumeration (I) | Login responses/timing | Generic error + dummy hash (signup 409 accepted) | *TBD (P3)* | T-AUTH-02 | planned |
-| TH-17 | Session replay after logout / fixation (S) | Reuse an old cookie | Server-side delete; new token per login | *TBD (P3)* | T-AUTH-04, T-AUTH-05 | planned |
-| TH-18 | Mass assignment of role (E) | `role: admin` in signup | Explicit zod schema; role fixed to `user` | *TBD (P3)* | T-AUTH-07 | planned |
+| TH-15 | Brute force / credential stuffing (S) | Password spraying | Rate limit + argon2id | `src/server/security/rate-limit.ts`, `src/server/auth/password.ts` | T-AUTH-06 | implemented (T-AUTH-06 green) |
+| TH-16 | Account enumeration (I) | Login responses/timing | Generic error + dummy hash (signup 409 accepted) | `src/server/services/users.ts` (`loginUser`), `src/server/auth/password.ts` (`DUMMY_HASH`) | T-AUTH-02 | implemented (T-AUTH-02 green) |
+| TH-17 | Session replay after logout / fixation (S) | Reuse an old cookie | Server-side delete; new token per login | `src/server/auth/session.ts`, `src/server/services/users.ts` (`loginUser`, `logoutUser`) | T-AUTH-04, T-AUTH-05, T-AUTH-11 | implemented (T-AUTH-04, 05, 11 green) |
+| TH-18 | Mass assignment of role (E) | `role: admin` in signup | Explicit zod schema; role fixed to `user` | `src/lib/validation.ts` (`signupSchema`), `src/server/services/users.ts` (`signupUser`) | T-AUTH-07 | implemented (T-AUTH-07 green) |
 | TH-19 | SQL injection (T, I) | Crafted ids/params | Parameterized Drizzle; uuid validation | *TBD (P2–P4)* | T-G1-03 | planned |
 | TH-20 | Audit edit/delete through the app (T, R) | Any API | No such code; role grants; triggers; GET-only routes | `drizzle/0001_audit_append_only.sql`, `drizzle/0002_app_role_grants.sql` | T-G5-02..05 | partial (DB green; API in P6) |
 | TH-21 | Audit tampering by a DB-level actor (T, R) | Owner disables trigger + edits | Hash chain + head + verify; residual: full recompute | `drizzle/0001_audit_append_only.sql` (`audit_verify_chain`) | T-G5-06 | partial (DB green; API in P6) |

@@ -1,36 +1,41 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# TrustVault
 
-## Getting Started
+Confidential document-sharing vault with server-enforced authorization, immediate revocation, and an append-only, hash-chained PostgreSQL audit log.
 
-First, run the development server:
+- **Production URL:** https://trustvault-mcp8.vercel.app
+- **Threat model:** [THREATS.md](THREATS.md)
+- **Progress ledger:** [docs/PROGRESS.md](docs/PROGRESS.md)
+- **AI usage log:** [PROMPTS.md](PROMPTS.md)
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+## Implemented So Far (Phases 0–3)
+
+### Database & Audit Integrity (Phase 2)
+- PostgreSQL via Drizzle ORM + `node-postgres` (`pg.Pool`), executing at runtime under the least-privilege `trustvault_app` role (`DATABASE_URL`).
+- `audit_log` has no foreign keys (immune to cascading deletes), rejects `UPDATE`/`DELETE`/`TRUNCATE` via both database grants and triggers, overwrites `occurred_at` with `clock_timestamp()`, and maintains a serialized SHA-256 hash chain verified by `audit_verify_chain()`.
+
+### Authentication & Sessions (Phase 3)
+- **Password hashing:** `@node-rs/argon2` Argon2id (`memoryCost: 19456`, `timeCost: 2`, `parallelism: 1`, `outputLen: 32`) with a module-load `DUMMY_HASH` for unknown-email timing equalization.
+- **Database-backed sessions:** 256-bit CSPRNG opaque tokens (`crypto.randomBytes(32)`); only `SHA-256(token)` is persisted in `sessions`; 12-hour absolute TTL (no sliding extension); fresh token issued on every login; server-side deletion on logout.
+- **Cookies:** `HttpOnly`, `SameSite=Lax`, `Path=/`, `Secure` + `__Host-tv_session` prefix on HTTPS origins.
+- **CSRF & input hardening:** Zod validation stripping unknown keys (`signupSchema`, `loginSchema`), `Origin` allowlist (`APP_ORIGINS`) and `Sec-Fetch-Site: cross-site` checks on mutations, per-email (`>= 5`) and per-IP (`>= 20`) 15-minute failed-login rate limiting backed by `audit_log`.
+- **Auth routes & UI:** `POST /api/auth/signup`, `POST /api/auth/login`, `POST /api/auth/logout`, `GET /api/auth/me`, `/login`, `/signup`, and `(app)/layout.tsx` UX guard.
+
+### Known Limitations (Current Stage)
+- Document upload, encryption at rest, viewing, downloading, sharing, revocation, and audit trail UI are scheduled for Phases 4–6 and are not yet active.
+
+## Local Verification Commands
+
+```powershell
+npm run lint
+npm run typecheck
+npm run test:unit
+npm run test:db
+npm run test:api
+npm run build
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Run the Playwright API security suite against production:
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
-
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
-
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+```powershell
+$env:BASE_URL="https://trustvault-mcp8.vercel.app"; npx playwright test --project api
+```
