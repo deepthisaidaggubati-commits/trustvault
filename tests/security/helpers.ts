@@ -58,3 +58,19 @@ export async function newUser(prefix = 'pw'): Promise<TestUserSession> {
     cookieHeader: cookiePair,
   };
 }
+
+export async function uploadDoc(
+  ctx: APIRequestContext,
+  file: { name: string; mimeType: string; buffer: Buffer },
+): Promise<string> {
+  const res = await ctx.post('/api/documents', {
+    multipart: { file },
+  });
+  if (res.status() !== 201) {
+    throw new Error(
+      `uploadDoc failed with ${res.status()}: ${await res.text()}`,
+    );
+  }
+  const body = (await res.json()) as { id: string };
+  return body.id;
+}

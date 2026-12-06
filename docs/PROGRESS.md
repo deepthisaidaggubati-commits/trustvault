@@ -38,7 +38,7 @@ Plan: [docs/IMPLEMENTATION_PLAN.md](IMPLEMENTATION_PLAN.md)
 | P4.4 | Documents service with transactional audit | done | 2026-12-06 | Added `src/server/services/documents.ts` (`uploadDocument`, `listOwned`, `listSharedWithMe`, `getDocumentForActor`, `readDocumentContent`, `deleteDocument`) and `tests/db/documents.test.ts` |
 | P4.5 | Document API routes (upload, list, metadata, view, download, delete) | done | 2026-12-06 | Added `fetch-metadata.ts`, `content-response.ts` (RFC 6266, `nosniff`, CSP sandbox, `no-store`), and `/api/documents` + `[id]` + `view`/`download` routes (`HEAD` -> 405) |
 | P4.6 | Documents UI (`/documents`, upload dialog, `/documents/[id]`) | done | 2026-12-06 | Added `UploadDialog`, `DocumentTable` (`prefetch={false}`, responsive 360px), `DocumentPreview`, `DeleteDocumentDialog`, `/documents`, and `/documents/[id]` |
-| P4.7 | Security tests for G1 and upload safety | todo | | |
+| P4.7 | Security tests for G1 and upload safety | done | 2026-12-06 | Added `tests/security/g1-no-unauthorized-access.spec.ts` (`T-AUTH-09`, `T-G1-01,02,03,05,06,09,10`, `T-G4-03`, `T-HDR-02`), `tests/security/upload-safety.spec.ts` (`T-UP-01..04`), corrupted-blob DB test, and updated `THREATS.md` + `README.md`; verified locally and on prod |
 | P5.1 | Shares service (grant, change permission, revoke by `(doc, grantee)`) | todo | | |
 | P5.2 | Sharing API routes | todo | | |
 | P5.3 | Shared-with-me UI (`/shared`) and Share management panel | todo | | |

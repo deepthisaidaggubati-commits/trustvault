@@ -121,4 +121,52 @@ describe('documents service DB persistence, encryption, ownership, and audit (P4
     expect(actions).toContain('document.view');
     expect(actions).toContain('document.delete');
   });
+
+  it('fails closed when encrypted blob is corrupted in DB', async () => {
+    const owner = await signupUser(
+      `doc-corrupt-${randomBytes(5).toString('hex')}@example.test`,
+      `Corrupt!${randomBytes(12).toString('base64url')}`,
+      TEST_META,
+    );
+
+    const uploaded = await uploadDocument(
+      owner.user,
+      'integrity.txt',
+      Buffer.from('Authentic content', 'utf8'),
+      TEST_META,
+    );
+
+    const [blob] = await db
+      .select()
+      .from(documentBlobs)
+      .where(eq(documentBlobs.documentId, uploaded.id))
+      .limit(1);
+    expect(blob).toBeDefined();
+
+    const corrupted = Buffer.from(blob!.ciphertext);
+    corrupted[0] = (corrupted[0] ?? 0) ^ 0xff;
+    // trustvault_app deliberately lacks UPDATE on document_blobs, so replace the row via DELETE+INSERT.
+    await db
+      .delete(documentBlobs)
+      .where(eq(documentBlobs.documentId, uploaded.id));
+    await db.insert(documentBlobs).values({
+      documentId: uploaded.id,
+      ciphertext: corrupted,
+      iv: blob!.iv,
+      authTag: blob!.authTag,
+    });
+
+    await expect(
+      readDocumentContent(owner.user, uploaded.id, 'download', TEST_META),
+    ).rejects.toThrow();
+
+    // Verify the failed decryption rolled back the document.download audit entry.
+    const auditsAfterFail = await db
+      .select({ action: auditLog.action })
+      .from(auditLog)
+      .where(eq(auditLog.documentId, uploaded.id));
+    expect(auditsAfterFail.map((a) => a.action)).not.toContain(
+      'document.download',
+    );
+  });
 });
