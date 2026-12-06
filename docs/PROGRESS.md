@@ -40,7 +40,7 @@ Plan: [docs/IMPLEMENTATION_PLAN.md](IMPLEMENTATION_PLAN.md)
 | P4.6 | Documents UI (`/documents`, upload dialog, `/documents/[id]`) | done | 2026-12-06 | Added `UploadDialog`, `DocumentTable` (`prefetch={false}`, responsive 360px), `DocumentPreview`, `DeleteDocumentDialog`, `/documents`, and `/documents/[id]` |
 | P4.7 | Security tests for G1 and upload safety | done | 2026-12-06 | Added `tests/security/g1-no-unauthorized-access.spec.ts` (`T-AUTH-09`, `T-G1-01,02,03,05,06,09,10`, `T-G4-03`, `T-HDR-02`), `tests/security/upload-safety.spec.ts` (`T-UP-01..04`), corrupted-blob DB test, and updated `THREATS.md` + `README.md`; verified locally and on prod |
 | P4.7-fix1 | Tune Playwright timeout & handle Vercel 8 KB edge URL limit | done | 2026-12-06 | Set `timeout: 60_000`, parallelized `T-G1-03` probes, added `4096`-char ID `404` check + Vercel `ROUTER_CANNOT_MATCH` check for `10 KB` path on prod; 20/20 local & prod API tests pass |
-| P5.1 | Shares service (grant, change permission, revoke by `(doc, grantee)`) | todo | | |
+| P5.1 | Shares service (grant, change permission, revoke by `(doc, grantee)`) | done | 2026-12-06 | Added `src/server/services/shares.ts`, `shareInputSchema` in `src/lib/validation.ts`, and `tests/db/shares.test.ts` |
 | P5.2 | Sharing API routes | todo | | |
 | P5.3 | Shared-with-me UI (`/shared`) and Share management panel | todo | | |
 | P5.4 | Security tests for G1 (rest), G2, G3, G4 | todo | | |

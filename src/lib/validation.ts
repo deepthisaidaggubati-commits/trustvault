@@ -24,3 +24,8 @@ export function isUuid(value: string): boolean {
 }
 
 export const sharePermissionSchema = z.enum(['view', 'download']);
+
+export const shareInputSchema = z.object({
+  email: emailSchema,
+  permission: sharePermissionSchema,
+});
