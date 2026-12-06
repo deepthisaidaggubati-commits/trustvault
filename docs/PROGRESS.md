@@ -27,7 +27,7 @@ Plan: [docs/IMPLEMENTATION_PLAN.md](IMPLEMENTATION_PLAN.md)
 | P2.7 | CI Postgres service & DB tests | done | 2026-12-06 | Added `postgres:17` service, migrations, `set-app-role-password.ts`, `test:unit`, and `vitest --project db` to `.github/workflows/ci.yml`; added `tests/unit/env.test.ts` so `test:unit` runs real assertions |
 | P3.1 | Argon2id password hashing | done | 2026-12-06 | Added `src/server/auth/password.ts` (Argon2id `m=19456, t=2, p=1, outputLen=32`, `DUMMY_HASH`), `serverExternalPackages` in `next.config.ts`, and `tests/unit/password.test.ts`; lint, typecheck, build & unit tests pass |
 | P3.2 | Server-side sessions and cookies | done | 2026-12-06 | Added `session.ts`, `cookies.ts`, `current-user.ts`, `HttpError`, and `tests/unit/session.test.ts` (256-bit opaque tokens, SHA-256 hashed in DB, 12h absolute TTL, `__Host-` over HTTPS) |
-| P3.3 | HTTP error mapping, response helpers, origin/meta guards, zod schemas | todo | | |
+| P3.3 | HTTP error mapping, response helpers, origin/meta guards, zod schemas | done | 2026-12-06 | Added `errors.ts`, `respond.ts`, `request-meta.ts`, `origin.ts`, `lib/validation.ts`, and `tests/unit/security-helpers.test.ts`; lint, typecheck, unit tests & build pass |
 | P3.4 | Auth routes (signup, login, logout, me) + rate limit + audit | todo | | |
 | P3.5 | Auth UI pages (`/login`, `/signup`) and `(app)` layout guard | todo | | |
 | P3.6 | Playwright API harness and T-AUTH tests | todo | | |
