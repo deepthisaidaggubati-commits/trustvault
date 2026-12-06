@@ -4,11 +4,13 @@ import { notFound, redirect } from 'next/navigation';
 import { ArrowLeft, Download } from 'lucide-react';
 import { DeleteDocumentDialog } from '@/components/delete-document-dialog';
 import { DocumentPreview } from '@/components/document-preview';
+import { SharePanel } from '@/components/share-panel';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { requestMetaFromHeaders } from '@/server/security/request-meta';
 import { getDocumentForActor } from '@/server/services/documents';
+import { listShares } from '@/server/services/shares';
 import { getCurrentUser } from '@/server/services/users';
 
 export const dynamic = 'force-dynamic';
@@ -55,6 +57,18 @@ export default async function DocumentDetailPage({
   }
 
   const { doc, myAccess } = result;
+  const sharesRes = myAccess.canManage
+    ? await listShares(user, doc.id, meta)
+    : null;
+  const initialShares =
+    sharesRes?.kind === 'ok'
+      ? sharesRes.shares.map((s) => ({
+          granteeId: s.granteeId,
+          email: s.email,
+          permission: s.permission,
+        }))
+      : [];
+
   const accessBadge = myAccess.isOwner
     ? { label: 'Owner', variant: 'default' as const }
     : myAccess.share === 'download'
@@ -68,11 +82,13 @@ export default async function DocumentDetailPage({
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div className="min-w-0 space-y-1">
           <Link
-            href="/documents"
+            href={myAccess.isOwner ? '/documents' : '/shared'}
             className="text-muted-foreground hover:text-foreground inline-flex items-center gap-1.5 text-xs"
           >
             <ArrowLeft className="size-3.5" aria-hidden="true" />
-            Back to My Documents
+            {myAccess.isOwner
+              ? 'Back to My Documents'
+              : 'Back to Shared with me'}
           </Link>
           <div className="flex flex-wrap items-center gap-2.5">
             <h1 className="truncate text-2xl font-semibold tracking-tight">
@@ -171,6 +187,10 @@ export default async function DocumentDetailPage({
                 )}
               </CardContent>
             </Card>
+          )}
+
+          {myAccess.canManage && (
+            <SharePanel documentId={doc.id} initialShares={initialShares} />
           )}
         </div>
       </div>

@@ -42,7 +42,7 @@ Plan: [docs/IMPLEMENTATION_PLAN.md](IMPLEMENTATION_PLAN.md)
 | P4.7-fix1 | Tune Playwright timeout & handle Vercel 8 KB edge URL limit | done | 2026-12-06 | Set `timeout: 60_000`, parallelized `T-G1-03` probes, added `4096`-char ID `404` check + Vercel `ROUTER_CANNOT_MATCH` check for `10 KB` path on prod; 20/20 local & prod API tests pass |
 | P5.1 | Shares service (grant, change permission, revoke by `(doc, grantee)`) | done | 2026-12-06 | Added `src/server/services/shares.ts`, `shareInputSchema` in `src/lib/validation.ts`, and `tests/db/shares.test.ts` |
 | P5.2 | Sharing API routes | done | 2026-12-06 | Added `GET/POST /api/documents/[id]/shares` and `DELETE /api/documents/[id]/shares/[granteeId]` (scoped by `(documentId, granteeId)`) |
-| P5.3 | Shared-with-me UI (`/shared`) and Share management panel | todo | | |
+| P5.3 | Shared-with-me UI (`/shared`) and Share management panel | done | 2026-12-06 | Added `SharedTable` (`prefetch={false}`, responsive), `/shared` page, `SharePanel` (grant, update permission, AlertDialog revoke + `router.refresh()`), wired into `/documents/[id]` |
 | P5.4 | Security tests for G1 (rest), G2, G3, G4 | todo | | |
 | P6.1 | Audit read service & chain verification service | todo | | |
 | P6.2 | Read-only audit API endpoints | todo | | |
