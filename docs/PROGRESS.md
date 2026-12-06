@@ -35,7 +35,7 @@ Plan: [docs/IMPLEMENTATION_PLAN.md](IMPLEMENTATION_PLAN.md)
 | P4.1 | File encryption at rest (AES-256-GCM with AAD = document id) | done | 2026-12-06 | Added `src/server/security/file-crypto.ts` (AES-256-GCM, random 12B IV, 16B tag, AAD=`documentId`) and `tests/unit/file-crypto.test.ts` (`T-UP-05`) |
 | P4.2 | Upload validation (4 MB cap, magic bytes, UTF-8 text, filename sanitize) | done | 2026-12-06 | Added `src/server/security/upload-validation.ts` (`file-type` magic-byte allowlist, strict UTF-8 `.txt`/`.md`/`.csv`, 4 MB cap, basename sanitization) and `tests/unit/upload-validation.test.ts` |
 | P4.3 | Authorization core (`can()` + `resolveAccess()`) and policy unit tests | done | 2026-12-06 | Added `src/server/authz/policy.ts`, `src/server/authz/resolve-access.ts`, and `tests/unit/policy.test.ts` (`T-UNIT-POLICY` exhaustive matrix) |
-| P4.4 | Documents service with transactional audit | todo | | |
+| P4.4 | Documents service with transactional audit | done | 2026-12-06 | Added `src/server/services/documents.ts` (`uploadDocument`, `listOwned`, `listSharedWithMe`, `getDocumentForActor`, `readDocumentContent`, `deleteDocument`) and `tests/db/documents.test.ts` |
 | P4.5 | Document API routes (upload, list, metadata, view, download, delete) | todo | | |
 | P4.6 | Documents UI (`/documents`, upload dialog, `/documents/[id]`) | todo | | |
 | P4.7 | Security tests for G1 and upload safety | todo | | |
