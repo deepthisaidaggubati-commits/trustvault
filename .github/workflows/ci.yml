@@ -61,3 +61,6 @@ jobs:
 
       - name: Build
         run: npm run build
+
+      - name: API security tests
+        run: npx playwright test --project api

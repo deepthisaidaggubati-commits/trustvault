@@ -1,3 +1,4 @@
+import { redirect } from 'next/navigation';
 import {
   Card,
   CardContent,
@@ -5,12 +6,15 @@ import {
   CardHeader,
   CardTitle,
 } from '@/components/ui/card';
-import { requireUser } from '@/server/services/users';
+import { getCurrentUser } from '@/server/services/users';
 
 export const dynamic = 'force-dynamic';
 
 export default async function DocumentsPlaceholderPage() {
-  const user = await requireUser();
+  const user = await getCurrentUser();
+  if (!user) {
+    redirect('/login');
+  }
 
   return (
     <div className="space-y-6">

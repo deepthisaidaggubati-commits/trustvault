@@ -30,7 +30,7 @@ Plan: [docs/IMPLEMENTATION_PLAN.md](IMPLEMENTATION_PLAN.md)
 | P3.3 | HTTP error mapping, response helpers, origin/meta guards, zod schemas | done | 2026-12-06 | Added `errors.ts`, `respond.ts`, `request-meta.ts`, `origin.ts`, `lib/validation.ts`, and `tests/unit/security-helpers.test.ts`; lint, typecheck, unit tests & build pass |
 | P3.4 | Auth routes (signup, login, logout, me) + rate limit + audit | done | 2026-12-06 | Added `rate-limit.ts`, `services/users.ts`, and `/api/auth/{signup,login,logout,me}` routes with transactional audit and timing-equalized Argon2id check |
 | P3.5 | Auth UI pages (`/login`, `/signup`) and `(app)` layout guard | done | 2026-12-06 | Added `AuthForm` (visibility toggle, validation, loading & error alerts), `/login`, `/signup`, `(app)/layout.tsx` guard, and authenticated `/documents` shell |
-| P3.6 | Playwright API harness and T-AUTH tests | todo | | |
+| P3.6 | Playwright API harness and T-AUTH tests | done | 2026-12-06 | Added `playwright.config.ts`, `tests/security/helpers.ts`, `tests/security/auth.spec.ts` (`T-AUTH-02..10`), `tests/db/auth-session.test.ts` (`T-AUTH-01,11`), and CI `playwright test --project api` step |
 | P3.7 | Update THREATS.md for auth & live auth check | todo | | |
 | P4.1 | File encryption at rest (AES-256-GCM with AAD = document id) | todo | | |
 | P4.2 | Upload validation (4 MB cap, magic bytes, UTF-8 text, filename sanitize) | todo | | |
