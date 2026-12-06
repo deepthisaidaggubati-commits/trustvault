@@ -46,8 +46,8 @@ Plan: [docs/IMPLEMENTATION_PLAN.md](IMPLEMENTATION_PLAN.md)
 | P5.4 | Security tests for G1 (rest), G2, G3, G4 | done | 2026-12-06 | Added `T-G1-04,08`, `g2-revocation.spec.ts` (`T-G2-01..06`), `g3-permission-levels.spec.ts` (`T-G3-01..05`), `g4-owner-only.spec.ts` (`T-G4-01..04,06`), updated `THREATS.md`; verified locally and on prod |
 | P6.1 | Audit read service & chain verification service | done | 2026-12-06 | Added `listForDocument` (with soft-deleted owner exception), `listForActor`, `verifyChain` in `src/server/services/audit.ts`, `auditQuerySchema` in `src/lib/validation.ts`, `scripts/audit/verify.ts`, unit & DB tests |
 | P6.2 | Read-only audit API endpoints | done | 2026-12-06 | Added GET-only `/api/documents/[id]/audit`, `/api/audit`, and `/api/admin/audit/verify`; `lint`, `typecheck`, `test:unit`, and `build` pass |
-| P6.3 | CLI-only admin bootstrap script (STOP: human email) | doing | 2026-12-06 | Added `scripts/admin/promote.ts`; waiting for human email to promote prod admin |
-| P6.4 | Audit trail UI (`/audit`, detail Audit tab, `/admin`) | todo | | |
+| P6.3 | CLI-only admin bootstrap script (STOP: human email) | done | 2026-12-06 | Added `scripts/admin/promote.ts`; actual production account promotion deferred by user for later |
+| P6.4 | Audit trail UI (`/audit`, detail Audit tab, `/admin`) | done | 2026-12-06 | Added `AuditTable` (local time + UTC tooltip, filter, load more, responsive cards, `prefetch={false}`), `AdminVerifyCard`, `/audit`, `/admin` (server-enforced 403), and document Audit tab |
 | P6.5 | Security & DB tests for G5 and admin actions | todo | | |
 | P7.1 | UI consistency, states, accessibility and 360px responsive polish | todo | | |
 | P7.2 | Browser E2E happy-path and revocation test | todo | | |
