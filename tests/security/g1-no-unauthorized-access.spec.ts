@@ -83,30 +83,39 @@ test.describe('G1 No Unauthorized Access & G4 Owner-Only Delete (P4.7)', () => {
     await bob.ctx.dispose();
   });
 
-  test('T-G1-03: malformed, traversal, SQL-like, and 10 KB ids return 404 (never 500)', async () => {
+  test('T-G1-03: malformed, traversal, SQL-like, and oversized ids return 404 (never 500)', async () => {
     const user = await newUser('g1-ids');
     const badIds = [
       randomUUID(),
       'not-a-uuid',
       '..%2Fx',
       encodeURIComponent('1 OR 1=1'),
+      'a'.repeat(4096),
       'a'.repeat(10_240),
     ];
 
     for (const id of badIds) {
       const meta = await user.ctx.get(`/api/documents/${id}`);
-      expect([404, 414]).toContain(meta.status());
-      if (id.length < 1000) {
-        expect(meta.status()).toBe(404);
-        expect((await user.ctx.get(`/api/documents/${id}/view`)).status()).toBe(
-          404,
-        );
+      if (id.length >= 10_000 && process.env.BASE_URL) {
+        // Vercel's edge router rejects >8 KB path segments before invoking Next.js.
+        const vercelErr = meta.headers()['x-vercel-error'];
         expect(
-          (await user.ctx.get(`/api/documents/${id}/download`)).status(),
-        ).toBe(404);
-        expect((await user.ctx.delete(`/api/documents/${id}`)).status()).toBe(
-          404,
-        );
+          meta.status() === 404 ||
+            meta.status() === 414 ||
+            (meta.status() === 502 && vercelErr === 'ROUTER_CANNOT_MATCH'),
+        ).toBe(true);
+      } else {
+        expect(meta.status()).toBe(404);
+      }
+      if (id.length < 1000) {
+        const [viewRes, dlRes, delRes] = await Promise.all([
+          user.ctx.get(`/api/documents/${id}/view`),
+          user.ctx.get(`/api/documents/${id}/download`),
+          user.ctx.delete(`/api/documents/${id}`),
+        ]);
+        expect(viewRes.status()).toBe(404);
+        expect(dlRes.status()).toBe(404);
+        expect(delRes.status()).toBe(404);
       }
     }
 
