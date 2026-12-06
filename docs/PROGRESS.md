@@ -33,7 +33,7 @@ Plan: [docs/IMPLEMENTATION_PLAN.md](IMPLEMENTATION_PLAN.md)
 | P3.6 | Playwright API harness and T-AUTH tests | done | 2026-12-06 | Added `playwright.config.ts`, `tests/security/helpers.ts`, `tests/security/auth.spec.ts` (`T-AUTH-02..10`), `tests/db/auth-session.test.ts` (`T-AUTH-01,11`), and CI `playwright test --project api` step |
 | P3.7 | Update THREATS.md for auth & live auth check | done | 2026-12-06 | Updated `THREATS.md` (`TH-03,04,07,11,13,15..18`), `README.md`, and verified live production auth & `T-AUTH` suite on `https://trustvault-mcp8.vercel.app` |
 | P4.1 | File encryption at rest (AES-256-GCM with AAD = document id) | done | 2026-12-06 | Added `src/server/security/file-crypto.ts` (AES-256-GCM, random 12B IV, 16B tag, AAD=`documentId`) and `tests/unit/file-crypto.test.ts` (`T-UP-05`) |
-| P4.2 | Upload validation (4 MB cap, magic bytes, UTF-8 text, filename sanitize) | todo | | |
+| P4.2 | Upload validation (4 MB cap, magic bytes, UTF-8 text, filename sanitize) | done | 2026-12-06 | Added `src/server/security/upload-validation.ts` (`file-type` magic-byte allowlist, strict UTF-8 `.txt`/`.md`/`.csv`, 4 MB cap, basename sanitization) and `tests/unit/upload-validation.test.ts` |
 | P4.3 | Authorization core (`can()` + `resolveAccess()`) and policy unit tests | todo | | |
 | P4.4 | Documents service with transactional audit | todo | | |
 | P4.5 | Document API routes (upload, list, metadata, view, download, delete) | todo | | |
