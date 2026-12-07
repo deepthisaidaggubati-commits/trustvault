@@ -1,11 +1,16 @@
 import Link from 'next/link';
+import { connection } from 'next/server';
 import { Lock, RotateCcw, FileCheck2 } from 'lucide-react';
 import { SiteHeader } from '@/components/site-header';
 import { PageContainer } from '@/components/page-container';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 
-export default function LandingPage() {
+export const dynamic = 'force-dynamic';
+
+export default async function LandingPage() {
+  // Opt into per-request dynamic rendering so Next.js attaches the proxy CSP nonce.
+  await connection();
   return (
     <div className="flex min-h-screen flex-col">
       <SiteHeader />
