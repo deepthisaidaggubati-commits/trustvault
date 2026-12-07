@@ -30,6 +30,24 @@ test.describe('P7.2 / T-E2E-01 Browser Happy Path, Immediate Revoke & 360px Mobi
     const alicePage = await aliceContext.newPage();
     const bobPage = await bobContext.newPage();
 
+    const aliceErrors: string[] = [];
+    const bobErrors: string[] = [];
+    let allowBob404Log = false;
+
+    alicePage.on('pageerror', (err) => aliceErrors.push(err.message));
+    alicePage.on('console', (msg) => {
+      if (msg.type() === 'error') aliceErrors.push(msg.text());
+    });
+    bobPage.on('pageerror', (err) => bobErrors.push(err.message));
+    bobPage.on('console', (msg) => {
+      if (
+        msg.type() === 'error' &&
+        !(allowBob404Log && msg.text().includes('404'))
+      ) {
+        bobErrors.push(msg.text());
+      }
+    });
+
     try {
       // 1. Bob creates an account first so Alice can share with him cleanly.
       await bobPage.goto('/signup');
@@ -86,7 +104,7 @@ test.describe('P7.2 / T-E2E-01 Browser Happy Path, Immediate Revoke & 360px Mobi
       });
 
       // 5. Bob opens Shared -> sees the doc -> previews PDF -> no Download button or Audit tab.
-      await bobPage.getByRole('link', { name: 'Shared' }).click();
+      await bobPage.getByRole('link', { name: 'Shared' }).first().click();
       await expect(bobPage).toHaveURL(/\/shared$/, { timeout: 25_000 });
       const bobSharedLink = bobPage
         .getByRole('link', { name: 'board-report.pdf' })
@@ -122,6 +140,7 @@ test.describe('P7.2 / T-E2E-01 Browser Happy Path, Immediate Revoke & 360px Mobi
       ).toBeVisible({ timeout: 25_000 });
 
       // 7. Bob reloads the document page -> immediate 404 UI (records access.denied).
+      allowBob404Log = true;
       const reloadRes = await bobPage.reload();
       expect(reloadRes?.status()).toBe(404);
       await expect(bobPage.getByText('Page or document not found')).toBeVisible(
@@ -129,7 +148,7 @@ test.describe('P7.2 / T-E2E-01 Browser Happy Path, Immediate Revoke & 360px Mobi
       );
 
       // 8. Alice opens /audit -> sees upload, share, view, revoke, and denied.
-      await alicePage.getByRole('link', { name: 'Audit' }).click();
+      await alicePage.getByRole('link', { name: 'Audit' }).first().click();
       await expect(alicePage).toHaveURL(/\/audit$/, { timeout: 25_000 });
       for (const action of [
         'document.upload',
@@ -160,6 +179,9 @@ test.describe('P7.2 / T-E2E-01 Browser Happy Path, Immediate Revoke & 360px Mobi
         () => document.documentElement.scrollWidth > window.innerWidth,
       );
       expect(docsOverflow).toBe(false);
+
+      expect(aliceErrors).toEqual([]);
+      expect(bobErrors).toEqual([]);
     } finally {
       await aliceContext.close();
       await bobContext.close();

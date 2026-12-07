@@ -213,9 +213,9 @@ export default async function DocumentDetailPage({
                 </p>
               </div>
               <div>
-                <p className="text-muted-foreground text-xs">Uploaded (UTC)</p>
+                <p className="text-muted-foreground text-xs">Uploaded</p>
                 <p className="text-foreground font-mono text-xs">
-                  {doc.createdAt.toISOString()}
+                  {`${doc.createdAt.toISOString().replace('T', ' ').slice(0, 19)} UTC`}
                 </p>
               </div>
               <div>

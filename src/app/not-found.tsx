@@ -17,9 +17,16 @@ export default function NotFoundPage() {
         <p className="text-muted-foreground max-w-md text-sm">
           The resource does not exist or you do not have access to it.
         </p>
-        <Button asChild variant="outline">
-          <Link href="/">Return home</Link>
-        </Button>
+        <div className="flex flex-wrap gap-2">
+          <Button asChild size="sm">
+            <Link href="/documents" prefetch={false}>
+              Go to documents
+            </Link>
+          </Button>
+          <Button asChild variant="outline" size="sm">
+            <Link href="/">Return home</Link>
+          </Button>
+        </div>
       </PageContainer>
     </div>
   );

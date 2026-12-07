@@ -1,20 +1,22 @@
 import Link from 'next/link';
-import { connection } from 'next/server';
-import { Lock, RotateCcw, FileCheck2 } from 'lucide-react';
+import { ArrowRight, Lock, RotateCcw, FileCheck2 } from 'lucide-react';
 import { SiteHeader } from '@/components/site-header';
 import { PageContainer } from '@/components/page-container';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { getCurrentUser } from '@/server/services/users';
 
 export const dynamic = 'force-dynamic';
 
 export default async function LandingPage() {
-  // Opt into per-request dynamic rendering so Next.js attaches the proxy CSP nonce.
-  await connection();
+  // Reading session checks cookies() -> dynamic SSR so proxy CSP nonces apply,
+  // and lets signed-in users jump straight to their vault.
+  const user = await getCurrentUser();
+
   return (
     <div className="flex min-h-screen flex-col">
-      <SiteHeader />
-      <PageContainer className="flex flex-col justify-center py-12 sm:py-20">
+      <SiteHeader user={user} />
+      <PageContainer className="flex flex-col justify-center py-14 sm:py-24">
         <section className="max-w-2xl space-y-6">
           <p className="text-primary font-mono text-xs font-medium tracking-wider uppercase">
             Confidential Document Vault
@@ -30,12 +32,23 @@ export default async function LandingPage() {
             hash-chained audit trail.
           </p>
           <div className="flex flex-wrap items-center gap-3 pt-2">
-            <Button asChild size="lg">
-              <Link href="/signup">Create account</Link>
-            </Button>
-            <Button asChild variant="outline" size="lg">
-              <Link href="/login">Log in</Link>
-            </Button>
+            {user ? (
+              <Button asChild size="lg" className="gap-2">
+                <Link href="/documents" prefetch={false}>
+                  Open My Documents
+                  <ArrowRight className="size-4" aria-hidden="true" />
+                </Link>
+              </Button>
+            ) : (
+              <>
+                <Button asChild size="lg">
+                  <Link href="/signup">Create account</Link>
+                </Button>
+                <Button asChild variant="outline" size="lg">
+                  <Link href="/login">Log in</Link>
+                </Button>
+              </>
+            )}
           </div>
         </section>
 

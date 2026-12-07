@@ -155,6 +155,35 @@ export function SiteHeader({ user }: { user?: HeaderUser | null }) {
           )}
         </div>
       </div>
+
+      {user && (
+        <nav
+          aria-label="Mobile navigation"
+          className="border-border bg-muted/20 border-t px-4 py-1.5 sm:hidden"
+        >
+          <div className="mx-auto flex max-w-5xl items-center gap-1 overflow-x-auto">
+            {navItems.map((item) => {
+              const active =
+                pathname === item.href || pathname.startsWith(`${item.href}/`);
+              return (
+                <Link
+                  key={item.href}
+                  href={item.href}
+                  prefetch={false}
+                  className={cn(
+                    'focus-visible:outline-ring rounded-md px-2.5 py-1 text-xs font-medium whitespace-nowrap transition-colors focus-visible:outline-2 focus-visible:outline-offset-2',
+                    active
+                      ? 'bg-secondary text-foreground'
+                      : 'text-muted-foreground hover:bg-muted hover:text-foreground',
+                  )}
+                >
+                  {item.label}
+                </Link>
+              );
+            })}
+          </div>
+        </nav>
+      )}
     </header>
   );
 }

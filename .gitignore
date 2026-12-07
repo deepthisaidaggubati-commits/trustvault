@@ -40,3 +40,6 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# local generated user & presentation manuals (never commit/push to GitHub)
+/manuals/

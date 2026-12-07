@@ -51,4 +51,16 @@ describe('env validation', () => {
     vi.resetModules();
     await expect(import('@/lib/env')).rejects.toThrow(/APP_ORIGINS/);
   });
+
+  it('defers module-load validation during phase-production-build when runtime vars are absent, and still fails when read', async () => {
+    vi.stubEnv('NEXT_PHASE', 'phase-production-build');
+    vi.stubEnv('DATABASE_URL', '');
+    vi.stubEnv('FILE_ENCRYPTION_KEY', '');
+    vi.stubEnv('APP_ORIGINS', '');
+
+    vi.resetModules();
+    const { env, isHttps } = await import('@/lib/env');
+    expect(isHttps).toBe(false);
+    expect(() => env.DATABASE_URL).toThrow(/Invalid environment configuration/);
+  });
 });
