@@ -54,7 +54,7 @@ Plan: [docs/IMPLEMENTATION_PLAN.md](IMPLEMENTATION_PLAN.md)
 | P7.1-fix2 | Remove ancestor `documents/loading.tsx` on git index | done | 2026-12-06 | Removed leftover `src/app/(app)/documents/loading.tsx` whose `<Suspense>` still wrapped `[id]`; verified `T-G1-05` & `test:e2e` return HTTP `404` |
 | P7.2 | Browser E2E happy-path and revocation test | done | 2026-12-06 | Added `tests/e2e/happy-path.spec.ts` (`T-E2E-01` Chromium signup -> upload -> view-share -> Bob preview without download -> revoke -> Bob 404 reload -> Alice `/audit` -> 360px mobile overflow check); all checks green (`lint`, `typecheck`, 21/21 unit, 31/31 API, 1/1 E2E, `build`) |
 | P8.1 | Nonce-based Content Security Policy | done | 2026-12-07 | Added per-request CSPRNG nonce CSP (no authz logic) in `src/proxy.ts` + dynamic `/` via `connection()`, and `T-HDR-01` in `tests/security/headers.spec.ts`; updated `TH-11, TH-32`; `lint`, `typecheck`, unit, `T-HDR-01`, and Chromium E2E pass |
-| P8.2 | Fetch-Metadata isolation and HTTP method hygiene tests | todo | | |
+| P8.2 | Fetch-Metadata isolation and HTTP method hygiene tests | done | 2026-12-07 | Extended `tests/security/headers.spec.ts` (`T-HDR-02`) to verify cross-site `Sec-Fetch-Site` blocking (`403`) and `HEAD`/`OPTIONS` empty/non-200 handling on both `/view` and `/download`; 2/2 passed |
 | P8.3 | Dependency audit and git history secret scan | todo | | |
 | P8.4 | Attack production deployment (`BASE_URL` Playwright run + chain verify) | todo | | |
 | P8.5 | Manual exploratory pass and THREATS.md verification log | todo | | |
