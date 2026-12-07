@@ -50,7 +50,8 @@ Plan: [docs/IMPLEMENTATION_PLAN.md](IMPLEMENTATION_PLAN.md)
 | P6.4 | Audit trail UI (`/audit`, detail Audit tab, `/admin`) | done | 2026-12-06 | Added `AuditTable` (local time + UTC tooltip, filter, load more, responsive cards, `prefetch={false}`), `AdminVerifyCard`, `/audit`, `/admin` (server-enforced 403), and document Audit tab |
 | P6.5 | Security & DB tests for G5 and admin actions | done | 2026-12-06 | Added `g5-audit.spec.ts` (`T-G5-01,02,08`, `T-AUTH-09`, `T-G1-04,07`, `T-G4-05`), `T-G5-10` fail-closed DB test, idle pool `ECONNRESET` fix in `client.ts`; updated `THREATS.md` & `README.md`; 21/21 unit, 13/13 DB, 31/31 local API green |
 | P7.1 | UI consistency, states, accessibility and 360px responsive polish | done | 2026-12-06 | Tuned WCAG >= 4.5:1 light/dark contrast, added `(app)` error boundary and route `loading.tsx` skeletons, image loading/error states, logout toast, ARIA attributes & `prefetch={false}` on nav links; bumped unit `testTimeout: 15_000` for Windows cold imports |
-| P7.1-fix1 | Keep HTTP 404 on `/documents/[id]` instead of Suspense 200 | done | 2026-12-06 | Removed `[id]/loading.tsx` and moved `/documents` skeleton into page `<Suspense>` so `notFound()` emits HTTP `404` before streaming (`T-G1-05` & `T-E2E-01` pass) |
+| P7.1-fix1 | Keep HTTP 404 on `/documents/[id]` instead of Suspense 200 | done | 2026-12-06 | Removed `[id]/loading.tsx` and moved `/documents` skeleton into page `<Suspense>` so `notFound()` emits HTTP `404` before streaming |
+| P7.1-fix2 | Remove ancestor `documents/loading.tsx` on git index | done | 2026-12-06 | Removed leftover `src/app/(app)/documents/loading.tsx` whose `<Suspense>` still wrapped `[id]`; verified `T-G1-05` & `test:e2e` return HTTP `404` |
 | P7.2 | Browser E2E happy-path and revocation test | todo | | |
 | P8.1 | Nonce-based Content Security Policy | todo | | |
 | P8.2 | Fetch-Metadata isolation and HTTP method hygiene tests | todo | | |
