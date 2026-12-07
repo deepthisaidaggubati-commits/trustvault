@@ -52,7 +52,7 @@ Plan: [docs/IMPLEMENTATION_PLAN.md](IMPLEMENTATION_PLAN.md)
 | P7.1 | UI consistency, states, accessibility and 360px responsive polish | done | 2026-12-06 | Tuned WCAG >= 4.5:1 light/dark contrast, added `(app)` error boundary and route `loading.tsx` skeletons, image loading/error states, logout toast, ARIA attributes & `prefetch={false}` on nav links; bumped unit `testTimeout: 15_000` for Windows cold imports |
 | P7.1-fix1 | Keep HTTP 404 on `/documents/[id]` instead of Suspense 200 | done | 2026-12-06 | Removed `[id]/loading.tsx` and moved `/documents` skeleton into page `<Suspense>` so `notFound()` emits HTTP `404` before streaming |
 | P7.1-fix2 | Remove ancestor `documents/loading.tsx` on git index | done | 2026-12-06 | Removed leftover `src/app/(app)/documents/loading.tsx` whose `<Suspense>` still wrapped `[id]`; verified `T-G1-05` & `test:e2e` return HTTP `404` |
-| P7.2 | Browser E2E happy-path and revocation test | todo | | |
+| P7.2 | Browser E2E happy-path and revocation test | done | 2026-12-06 | Added `tests/e2e/happy-path.spec.ts` (`T-E2E-01` Chromium signup -> upload -> view-share -> Bob preview without download -> revoke -> Bob 404 reload -> Alice `/audit` -> 360px mobile overflow check); all checks green (`lint`, `typecheck`, 21/21 unit, 31/31 API, 1/1 E2E, `build`) |
 | P8.1 | Nonce-based Content Security Policy | todo | | |
 | P8.2 | Fetch-Metadata isolation and HTTP method hygiene tests | todo | | |
 | P8.3 | Dependency audit and git history secret scan | todo | | |
