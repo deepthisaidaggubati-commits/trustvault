@@ -56,7 +56,7 @@ Plan: [docs/IMPLEMENTATION_PLAN.md](IMPLEMENTATION_PLAN.md)
 | P8.1 | Nonce-based Content Security Policy | done | 2026-12-07 | Added per-request CSPRNG nonce CSP (no authz logic) in `src/proxy.ts` + dynamic `/` via `connection()`, and `T-HDR-01` in `tests/security/headers.spec.ts`; updated `TH-11, TH-32`; `lint`, `typecheck`, unit, `T-HDR-01`, and Chromium E2E pass |
 | P8.2 | Fetch-Metadata isolation and HTTP method hygiene tests | done | 2026-12-07 | Extended `tests/security/headers.spec.ts` (`T-HDR-02`) to verify cross-site `Sec-Fetch-Site` blocking (`403`) and `HEAD`/`OPTIONS` empty/non-200 handling on both `/view` and `/download`; 2/2 passed |
 | P8.3 | Dependency audit and git history secret scan | done | 2026-12-07 | `npm audit --omit=dev` -> `found 0 vulnerabilities`; full `git log -p` secret scan clean; `src/` grep clean (0 `dangerouslySetInnerHTML`, `UPDATE/DELETE audit_log`, `unstable_cache`, `revalidate`, `.passthrough()`, `console.log`); updated `TH-27` |
-| P8.4 | Attack production deployment (`BASE_URL` Playwright run + chain verify) | todo | | |
+| P8.4 | Attack production deployment (`BASE_URL` Playwright run + chain verify) | done | 2026-12-07 | Against `https://trustvault-mcp8.vercel.app`: `playwright --project api` 32 passed / 1 skipped (admin bootstrap intentionally skipped without `DATABASE_URL_OWNER`), `playwright --project e2e` 1 passed (25.9s), `npm run audit:verify:prod` valid across `3686` entries (`headHash: ee723c2d...419`) |
 | P8.5 | Manual exploratory pass and THREATS.md verification log | todo | | |
 | P8.6 | Stretch: Postgres RLS (only if >= 12h remain before deadline) | todo | | |
 | P9.1 | Finalize `THREATS.md` | todo | | |
