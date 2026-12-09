@@ -28,7 +28,8 @@ export type AuditAction =
   | 'share.grant'
   | 'share.update'
   | 'share.revoke'
-  | 'access.denied';
+  | 'access.denied'
+  | 'user.role_change';
 
 export type AuditOutcome = 'success' | 'denied' | 'failure';
 

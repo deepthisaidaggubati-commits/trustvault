@@ -47,6 +47,8 @@ export const auditActionEnum = pgEnum('audit_action', [
   'share.update',
   'share.revoke',
   'access.denied',
+  // Admin promotion via the owner-only CLI; audited so role changes are never silent (G5).
+  'user.role_change',
 ]);
 
 export const users = pgTable(

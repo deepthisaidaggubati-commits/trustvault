@@ -43,6 +43,7 @@ export const AUDIT_ACTIONS = [
   'share.update',
   'share.revoke',
   'access.denied',
+  'user.role_change',
 ] as const;
 
 export const auditActionSchema = z.enum(AUDIT_ACTIONS);
