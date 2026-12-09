@@ -50,7 +50,7 @@ export function SiteHeader({ user }: { user?: HeaderUser | null }) {
   ];
 
   return (
-    <header className="border-border bg-background border-b">
+    <header className="border-border bg-background/80 supports-[backdrop-filter]:bg-background/65 sticky top-0 z-40 border-b backdrop-blur">
       <div className="mx-auto flex h-14 w-full max-w-5xl items-center justify-between gap-4 px-4">
         <div className="flex min-w-0 items-center gap-6">
           <Link

@@ -32,52 +32,55 @@
 }
 
 :root {
-  --background: #ffffff;
-  --foreground: #09090b;
+  /* "Vault" palette: cool slate surfaces with a teal accent. All text pairs keep >= 4.5:1 contrast. */
+  --background: #f8fafc;
+  --foreground: #0f172a;
   --card: #ffffff;
-  --card-foreground: #09090b;
+  --card-foreground: #0f172a;
   --popover: #ffffff;
-  --popover-foreground: #09090b;
-  /* Emerald-700 primary accent ensures >= 4.5:1 contrast with white button/badge text */
-  --primary: #047857;
+  --popover-foreground: #0f172a;
+  /* Teal-700 primary: 5.5:1 against white button/badge text */
+  --primary: #0f766e;
   --primary-foreground: #ffffff;
-  --secondary: #f4f4f5;
-  --secondary-foreground: #18181b;
-  --muted: #f4f4f5;
-  --muted-foreground: #52525b;
-  --accent: #f4f4f5;
-  --accent-foreground: #18181b;
+  --secondary: #eef2f6;
+  --secondary-foreground: #0f172a;
+  --muted: #eef2f6;
+  --muted-foreground: #475569;
+  --accent: #e6f4f2;
+  --accent-foreground: #0f3d3a;
   /* Red-600 for destructive actions and errors (>= 4.5:1 with white and on white) */
   --destructive: #dc2626;
   --destructive-foreground: #ffffff;
-  --border: #e4e4e7;
-  --input: #e4e4e7;
-  --ring: #047857;
-  --radius: 0.5rem;
+  --border: #e2e8f0;
+  --input: #dbe3ec;
+  --ring: #0f766e;
+  --glow: rgba(15, 118, 110, 0.08);
+  --radius: 0.625rem;
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --background: #09090b;
-    --foreground: #fafafa;
-    --card: #18181b;
-    --card-foreground: #fafafa;
-    --popover: #18181b;
-    --popover-foreground: #fafafa;
-    /* Emerald-500 in dark mode with deep emerald foreground (>= 4.5:1 contrast) */
-    --primary: #10b981;
-    --primary-foreground: #052e16;
-    --secondary: #27272a;
-    --secondary-foreground: #fafafa;
-    --muted: #27272a;
-    --muted-foreground: #a1a1aa;
-    --accent: #27272a;
-    --accent-foreground: #fafafa;
+    --background: #0a0f1c;
+    --foreground: #e8edf5;
+    --card: #111a2b;
+    --card-foreground: #e8edf5;
+    --popover: #111a2b;
+    --popover-foreground: #e8edf5;
+    /* Teal-400 in dark mode with deep teal foreground (>= 4.5:1 contrast) */
+    --primary: #2dd4bf;
+    --primary-foreground: #042f2e;
+    --secondary: #1a2438;
+    --secondary-foreground: #e8edf5;
+    --muted: #1a2438;
+    --muted-foreground: #94a3b8;
+    --accent: #163238;
+    --accent-foreground: #ccfbf1;
     --destructive: #f87171;
     --destructive-foreground: #450a0a;
-    --border: #27272a;
-    --input: #27272a;
-    --ring: #10b981;
+    --border: #222d44;
+    --input: #26324b;
+    --ring: #2dd4bf;
+    --glow: rgba(45, 212, 191, 0.09);
   }
 }
 
@@ -87,6 +90,16 @@
   }
   body {
     @apply bg-background text-foreground;
+    /* Soft accent glow behind the header; purely decorative. */
+    background-image: radial-gradient(
+      60rem 28rem at 50% -8rem,
+      var(--glow),
+      transparent 70%
+    );
+    background-repeat: no-repeat;
+  }
+  ::selection {
+    background: color-mix(in oklab, var(--primary) 30%, transparent);
   }
   html {
     @apply font-sans;

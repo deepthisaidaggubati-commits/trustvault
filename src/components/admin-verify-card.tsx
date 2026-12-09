@@ -117,7 +117,7 @@ export function AdminVerifyCard({
                 variant={result.valid ? 'outline' : 'destructive'}
                 className={
                   result.valid
-                    ? 'border-emerald-600/30 text-emerald-700 dark:border-emerald-500/40 dark:text-emerald-400'
+                    ? 'border-teal-600/30 bg-teal-500/10 text-teal-700 dark:border-teal-400/40 dark:text-teal-300'
                     : undefined
                 }
               >

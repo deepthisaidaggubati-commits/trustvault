@@ -59,7 +59,7 @@ function OutcomeBadge({ outcome }: { outcome: AuditOutcomeType }) {
     return (
       <Badge
         variant="outline"
-        className="border-emerald-600/30 text-emerald-700 dark:border-emerald-500/40 dark:text-emerald-400"
+        className="border-teal-600/30 bg-teal-500/10 text-teal-700 dark:border-teal-400/40 dark:text-teal-300"
       >
         success
       </Badge>
