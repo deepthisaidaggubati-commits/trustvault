@@ -29,7 +29,7 @@ export default function RootLayout({ children }: LayoutProps<'/'>) {
       <body className="bg-background text-foreground flex min-h-full flex-col">
         <TooltipProvider>
           {children}
-          <Toaster position="bottom-right" />
+          <Toaster />
         </TooltipProvider>
       </body>
     </html>

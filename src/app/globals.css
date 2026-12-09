@@ -2,6 +2,13 @@
 @import 'tw-animate-css';
 @import 'shadcn/tailwind.css';
 
+/*
+ * "Ink & Paper" design system.
+ * Hierarchy comes from type, spacing and 1px lines, not colour or shadow. There is one accent
+ * (cobalt, `--brand`). Every component reads these tokens; no component hard-codes a colour.
+ * Contrast, checked in both themes: text pairs >= 4.5:1, UI borders and icons >= 3:1.
+ */
+
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
@@ -25,83 +32,181 @@
   --color-popover: var(--popover);
   --color-card-foreground: var(--card-foreground);
   --color-card: var(--card);
-  --radius-sm: calc(var(--radius) * 0.6);
-  --radius-md: calc(var(--radius) * 0.8);
-  --radius-lg: var(--radius);
-  --radius-xl: calc(var(--radius) * 1.4);
+
+  /* Ink & Paper names, usable as Tailwind colours: bg-canvas, text-ink-muted, border-line … */
+  --color-canvas: var(--canvas);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-ink: var(--ink);
+  --color-ink-muted: var(--ink-muted);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --color-brand: var(--brand);
+  --color-brand-foreground: var(--brand-foreground);
+  --color-success: var(--success);
+  --color-warning: var(--warning);
+  --color-danger: var(--danger);
+
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+  --radius-xl: 14px;
+
+  --breakpoint-sm: 480px;
+  --breakpoint-md: 768px;
+  --breakpoint-lg: 1024px;
+  --breakpoint-xl: 1280px;
+  --breakpoint-2xl: 1536px;
+
+  --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --shadow-overlay:
+    0 12px 32px -12px rgb(10 11 13 / 0.18), 0 2px 6px -2px rgb(10 11 13 / 0.08);
+
+  --animate-enter: enter var(--duration-base) var(--ease-out) both;
+  --animate-shimmer: shimmer 1.6s linear infinite;
+
+  @keyframes enter {
+    from {
+      opacity: 0;
+      transform: translateY(6px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+  @keyframes shimmer {
+    from {
+      background-position: 200% 0;
+    }
+    to {
+      background-position: -200% 0;
+    }
+  }
 }
 
 :root {
-  /* "Vault" palette: cool slate surfaces with a teal accent. All text pairs keep >= 4.5:1 contrast. */
-  --background: #f8fafc;
-  --foreground: #0f172a;
-  --card: #ffffff;
-  --card-foreground: #0f172a;
-  --popover: #ffffff;
-  --popover-foreground: #0f172a;
-  /* Teal-700 primary: 5.5:1 against white button/badge text */
-  --primary: #0f766e;
-  --primary-foreground: #ffffff;
-  --secondary: #eef2f6;
-  --secondary-foreground: #0f172a;
-  --muted: #eef2f6;
-  --muted-foreground: #475569;
-  --accent: #e6f4f2;
-  --accent-foreground: #0f3d3a;
-  /* Red-600 for destructive actions and errors (>= 4.5:1 with white and on white) */
-  --destructive: #dc2626;
+  --canvas: #f4f5f7;
+  --surface: #ffffff;
+  --surface-2: #f8f9fa;
+  --ink: #0a0b0d;
+  --ink-muted: #555b66; /* 6.3:1 on canvas */
+  --line: #e3e5e9;
+  --line-strong: #8f95a0; /* input borders: 3.1:1 on surface */
+  --brand: #1d4ed8; /* cobalt, 6.7:1 on white */
+  --brand-foreground: #ffffff;
+  --success: #15803d;
+  --warning: #b45309;
+  --danger: #b91c1c;
+
+  --duration-fast: 120ms;
+  --duration-base: 200ms;
+  --duration-slow: 320ms;
+
+  /* shadcn token names, mapped onto Ink & Paper */
+  --background: var(--canvas);
+  --foreground: var(--ink);
+  --card: var(--surface);
+  --card-foreground: var(--ink);
+  --popover: var(--surface);
+  --popover-foreground: var(--ink);
+  --primary: var(--ink); /* solid ink primary button */
+  --primary-foreground: var(--surface);
+  --secondary: var(--surface-2);
+  --secondary-foreground: var(--ink);
+  --muted: var(--surface-2);
+  --muted-foreground: var(--ink-muted);
+  --accent: #eef0f3; /* hover / selected surface, not the brand accent */
+  --accent-foreground: var(--ink);
+  --destructive: var(--danger);
   --destructive-foreground: #ffffff;
-  --border: #e2e8f0;
-  --input: #dbe3ec;
-  --ring: #0f766e;
-  --glow: rgba(15, 118, 110, 0.08);
-  --radius: 0.625rem;
+  --border: var(--line);
+  --input: var(--line-strong);
+  --ring: var(--brand);
+  --radius: 10px;
+
+  color-scheme: light;
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --background: #0a0f1c;
-    --foreground: #e8edf5;
-    --card: #111a2b;
-    --card-foreground: #e8edf5;
-    --popover: #111a2b;
-    --popover-foreground: #e8edf5;
-    /* Teal-400 in dark mode with deep teal foreground (>= 4.5:1 contrast) */
-    --primary: #2dd4bf;
-    --primary-foreground: #042f2e;
-    --secondary: #1a2438;
-    --secondary-foreground: #e8edf5;
-    --muted: #1a2438;
-    --muted-foreground: #94a3b8;
-    --accent: #163238;
-    --accent-foreground: #ccfbf1;
-    --destructive: #f87171;
-    --destructive-foreground: #450a0a;
-    --border: #222d44;
-    --input: #26324b;
-    --ring: #2dd4bf;
-    --glow: rgba(45, 212, 191, 0.09);
+    --canvas: #09090b;
+    --surface: #111214;
+    --surface-2: #17181b;
+    --ink: #f5f6f7;
+    --ink-muted: #a3a8b3; /* 7.9:1 on canvas */
+    --line: #24262b;
+    --line-strong: #5c616b; /* 3.1:1 on surface */
+    --brand: #7b9bff;
+    --brand-foreground: #0a0b0d;
+    --success: #4ade80;
+    --warning: #fbbf24;
+    --danger: #f87171;
+
+    --accent: #1d1f23;
+    --destructive-foreground: #0a0b0d;
+
+    color-scheme: dark;
   }
 }
 
 @layer base {
   * {
-    @apply border-border outline-ring/50;
-  }
-  body {
-    @apply bg-background text-foreground;
-    /* Soft accent glow behind the header; purely decorative. */
-    background-image: radial-gradient(
-      60rem 28rem at 50% -8rem,
-      var(--glow),
-      transparent 70%
-    );
-    background-repeat: no-repeat;
-  }
-  ::selection {
-    background: color-mix(in oklab, var(--primary) 30%, transparent);
+    @apply border-border;
   }
   html {
     @apply font-sans;
+    -webkit-text-size-adjust: 100%;
+    text-rendering: optimizeLegibility;
+  }
+  body {
+    @apply bg-background text-foreground;
+    font-feature-settings: 'ss01', 'cv11';
+  }
+  h1,
+  h2,
+  h3 {
+    letter-spacing: -0.02em;
+    text-wrap: balance;
+  }
+  /* One focus ring everywhere: a 2px canvas gap, then a 2px accent ring. */
+  :focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+  ::selection {
+    background: color-mix(in oklab, var(--brand) 22%, transparent);
+  }
+  [data-mono],
+  .font-mono {
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+@layer utilities {
+  .safe-bottom {
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+  .skeleton-shimmer {
+    background-image: linear-gradient(
+      90deg,
+      transparent 0%,
+      color-mix(in oklab, var(--ink) 6%, transparent) 50%,
+      transparent 100%
+    );
+    background-size: 200% 100%;
+    animation: var(--animate-shimmer);
+  }
+}
+
+/* Motion is decoration only: honour the user's preference everywhere. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
   }
 }
