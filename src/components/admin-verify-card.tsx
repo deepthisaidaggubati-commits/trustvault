@@ -88,6 +88,10 @@ export function AdminVerifyCard({
               )}
             </span>
             <div className="space-y-1" aria-live="polite">
+              {/* Section name kept stable: tests/security/g5-audit.spec.ts (T-G5) asserts it. */}
+              <p className="text-ink-muted text-xs font-medium">
+                Audit chain integrity
+              </p>
               <h2
                 id="chain-status"
                 className="text-ink text-lg font-semibold tracking-[-0.01em]"
