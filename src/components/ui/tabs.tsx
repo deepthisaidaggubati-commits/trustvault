@@ -68,7 +68,7 @@ function TabsTrigger({
         'group-data-[variant=line]/tabs-list:bg-transparent group-data-[variant=line]/tabs-list:data-active:bg-transparent dark:group-data-[variant=line]/tabs-list:data-active:border-transparent dark:group-data-[variant=line]/tabs-list:data-active:bg-transparent',
         'group-data-[variant=default]/tabs-list:h-10 group-data-[variant=default]/tabs-list:flex-none group-data-[variant=default]/tabs-list:rounded-none group-data-[variant=default]/tabs-list:px-0.5 group-data-[variant=default]/tabs-list:data-active:shadow-none',
         'text-ink-muted data-active:text-ink',
-        'group-data-[variant=default]/tabs-list:after:bg-ink group-data-[variant=default]/tabs-list:after:bottom-[-1px] group-data-[variant=default]/tabs-list:data-active:after:opacity-100',
+        'group-data-[variant=default]/tabs-list:after:bg-brand group-data-[variant=default]/tabs-list:after:bottom-[-1px] group-data-[variant=default]/tabs-list:data-active:after:opacity-100',
         'after:bg-foreground after:absolute after:opacity-0 after:transition-opacity group-data-horizontal/tabs:after:inset-x-0 group-data-horizontal/tabs:after:bottom-[-5px] group-data-horizontal/tabs:after:h-0.5 group-data-vertical/tabs:after:inset-y-0 group-data-vertical/tabs:after:-right-1 group-data-vertical/tabs:after:w-0.5 group-data-[variant=line]/tabs-list:data-active:after:opacity-100',
         className,
       )}

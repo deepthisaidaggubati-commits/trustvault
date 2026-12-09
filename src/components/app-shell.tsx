@@ -128,7 +128,7 @@ function AccountMenu({
           )}
         >
           <span
-            className="bg-ink text-surface flex size-7 shrink-0 items-center justify-center rounded-full text-xs font-semibold"
+            className="text-canvas flex size-7 shrink-0 items-center justify-center rounded-full bg-linear-to-br from-[var(--brand)] to-[var(--rose)] text-xs font-semibold"
             aria-hidden="true"
           >
             {initials(user.email)}
@@ -201,14 +201,14 @@ function SidebarLink({
       className={cn(
         'relative flex h-10 items-center gap-3 rounded-md px-3 text-sm font-medium transition-colors duration-(--duration-fast)',
         active
-          ? 'bg-accent text-ink'
+          ? 'bg-brand/10 text-ink'
           : 'text-ink-muted hover:bg-accent hover:text-ink',
         collapsed && 'justify-center px-0',
       )}
     >
       {active && (
         <span
-          className="bg-ink absolute top-2 bottom-2 left-0 w-0.5 rounded-full"
+          className="bg-brand absolute top-2 bottom-2 left-0 w-0.5 rounded-full shadow-[0_0_10px_var(--brand)]"
           aria-hidden="true"
         />
       )}
@@ -243,7 +243,7 @@ export function AppShell({
   const [drawerOpen, setDrawerOpen] = useState(false);
 
   return (
-    <div className="flex min-h-dvh">
+    <div className="bg-app-glow flex min-h-dvh">
       <a
         href="#main"
         className="bg-ink text-surface sr-only z-50 rounded-md px-3 py-2 text-sm focus:not-sr-only focus:fixed focus:top-3 focus:left-3"

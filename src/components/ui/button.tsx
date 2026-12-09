@@ -9,12 +9,14 @@ const buttonVariants = cva(
   {
     variants: {
       variant: {
-        // Solid ink on paper (inverted automatically in dark mode).
-        default: 'bg-primary text-primary-foreground hover:bg-primary/88',
-        // The single cobalt call to action; use at most once per view.
-        accent: 'bg-brand text-brand-foreground hover:bg-brand/90',
+        // Solid cerulean with a light sweep and soft glow on hover.
+        default:
+          'shine bg-primary text-primary-foreground hover:bg-primary/92 hover:shadow-[0_8px_24px_-10px_var(--brand)]',
+        // The main call to action: cerulean, same treatment, used at most once per view.
+        accent:
+          'shine bg-brand text-brand-foreground hover:bg-brand/92 hover:shadow-[0_10px_30px_-10px_var(--brand)]',
         outline:
-          'border-line bg-surface text-ink hover:bg-accent aria-expanded:bg-accent',
+          'border-line bg-surface text-ink hover:border-brand/50 hover:bg-accent aria-expanded:bg-accent',
         secondary:
           'border-line bg-surface text-ink hover:bg-accent aria-expanded:bg-accent',
         ghost: 'text-ink hover:bg-accent aria-expanded:bg-accent',

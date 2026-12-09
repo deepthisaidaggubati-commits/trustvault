@@ -276,7 +276,7 @@ export function UploadDialog({
                 className="bg-line h-1.5 w-full overflow-hidden rounded-full"
               >
                 <div
-                  className="bg-ink h-full transition-[width] duration-(--duration-base)"
+                  className="h-full bg-linear-to-r from-[var(--brand)] to-[var(--rose)] transition-[width] duration-(--duration-base)"
                   style={{ width: `${progress}%` }}
                 />
               </div>

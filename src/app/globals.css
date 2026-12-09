@@ -3,10 +3,10 @@
 @import 'shadcn/tailwind.css';
 
 /*
- * "Ink & Paper" design system.
- * Hierarchy comes from type, spacing and 1px lines, not colour or shadow. There is one accent
- * (cobalt, `--brand`). Every component reads these tokens; no component hard-codes a colour.
- * Contrast, checked in both themes: text pairs >= 4.5:1, UI borders and icons >= 3:1.
+ * "Jet & Cerulean" design system.
+ * Jet-black surfaces, one cerulean brand colour for actions and focus, and neon rose used
+ * sparingly for highlights and glows. Every component reads these tokens; none hard-codes a colour.
+ * Contrast on canvas: body text 17:1, muted text 7.7:1, cerulean 6.8:1, rose 5.7:1, borders >= 3:1.
  */
 
 @theme inline {
@@ -43,6 +43,7 @@
   --color-line-strong: var(--line-strong);
   --color-brand: var(--brand);
   --color-brand-foreground: var(--brand-foreground);
+  --color-rose: var(--rose);
   --color-success: var(--success);
   --color-warning: var(--warning);
   --color-danger: var(--danger);
@@ -64,6 +65,7 @@
 
   --animate-enter: enter var(--duration-base) var(--ease-out) both;
   --animate-shimmer: shimmer 1.6s linear infinite;
+  --animate-float: float 7s ease-in-out infinite;
 
   @keyframes enter {
     from {
@@ -73,6 +75,15 @@
     to {
       opacity: 1;
       transform: none;
+    }
+  }
+  @keyframes float {
+    0%,
+    100% {
+      transform: translateY(0);
+    }
+    50% {
+      transform: translateY(-8px);
     }
   }
   @keyframes shimmer {
@@ -86,68 +97,54 @@
 }
 
 :root {
-  --canvas: #f4f5f7;
-  --surface: #ffffff;
-  --surface-2: #f8f9fa;
-  --ink: #0a0b0d;
-  --ink-muted: #555b66; /* 6.3:1 on canvas */
-  --line: #e3e5e9;
-  --line-strong: #8f95a0; /* input borders: 3.1:1 on surface */
-  --brand: #1d4ed8; /* cobalt, 6.7:1 on white */
-  --brand-foreground: #ffffff;
-  --success: #15803d;
-  --warning: #b45309;
-  --danger: #b91c1c;
+  --canvas: #0a0a0b; /* jet black */
+  --surface: #111113;
+  --surface-2: #18181b;
+  --ink: #f4f4f5;
+  --ink-muted: #a1a1aa; /* 7.7:1 on canvas */
+  --line: #232327;
+  --line-strong: #64646c; /* input borders: 3.1:1 on surface */
+  --brand: #2a9df4; /* cerulean blue, 6.8:1 on canvas */
+  --brand-foreground: #0a0a0b;
+  --rose: #ff2e88; /* neon rose, highlights only, 5.7:1 on canvas */
+  --success: #34d399;
+  --warning: #fbbf24;
+  --danger: #fb7059; /* coral red: kept apart from the rose accent so "Denied" never reads as decoration */
 
   --duration-fast: 120ms;
   --duration-base: 200ms;
   --duration-slow: 320ms;
 
-  /* shadcn token names, mapped onto Ink & Paper */
+  /* shadcn token names, mapped onto the palette */
   --background: var(--canvas);
   --foreground: var(--ink);
   --card: var(--surface);
   --card-foreground: var(--ink);
-  --popover: var(--surface);
+  --popover: var(--surface-2);
   --popover-foreground: var(--ink);
-  --primary: var(--ink); /* solid ink primary button */
-  --primary-foreground: var(--surface);
+  --primary: var(--brand); /* cerulean primary button */
+  --primary-foreground: var(--brand-foreground);
   --secondary: var(--surface-2);
   --secondary-foreground: var(--ink);
   --muted: var(--surface-2);
   --muted-foreground: var(--ink-muted);
-  --accent: #eef0f3; /* hover / selected surface, not the brand accent */
+  --accent: #1c1c21; /* hover / selected surface */
   --accent-foreground: var(--ink);
   --destructive: var(--danger);
-  --destructive-foreground: #ffffff;
+  --destructive-foreground: #0a0a0b;
   --border: var(--line);
   --input: var(--line-strong);
   --ring: var(--brand);
   --radius: 10px;
 
-  color-scheme: light;
+  color-scheme: dark;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --canvas: #09090b;
-    --surface: #111214;
-    --surface-2: #17181b;
-    --ink: #f5f6f7;
-    --ink-muted: #a3a8b3; /* 7.9:1 on canvas */
-    --line: #24262b;
-    --line-strong: #5c616b; /* 3.1:1 on surface */
-    --brand: #7b9bff;
-    --brand-foreground: #0a0b0d;
-    --success: #4ade80;
-    --warning: #fbbf24;
-    --danger: #f87171;
-
-    --accent: #1d1f23;
-    --destructive-foreground: #0a0b0d;
-
-    color-scheme: dark;
-  }
+/* Lets the conic "beam" border rotate smoothly (an animatable angle). */
+@property --beam-angle {
+  syntax: '<angle>';
+  initial-value: 0deg;
+  inherits: false;
 }
 
 @layer base {
@@ -175,7 +172,7 @@
     outline-offset: 2px;
   }
   ::selection {
-    background: color-mix(in oklab, var(--brand) 22%, transparent);
+    background: color-mix(in oklab, var(--rose) 35%, transparent);
   }
   [data-mono],
   .font-mono {
@@ -184,6 +181,157 @@
 }
 
 @layer utilities {
+  /* Cerulean-to-rose gradient text for one key phrase per page. */
+  .text-gradient {
+    background: linear-gradient(100deg, var(--brand) 10%, var(--rose) 90%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+  /* Soft drifting cerulean + rose glow behind hero areas (pure CSS, no canvas/JS). */
+  .bg-aurora {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    pointer-events: none;
+  }
+  .bg-aurora::before,
+  .bg-aurora::after {
+    content: '';
+    position: absolute;
+    width: 46rem;
+    height: 46rem;
+    border-radius: 9999px;
+    filter: blur(90px);
+    opacity: 0.22;
+    animation: aurora 18s ease-in-out infinite alternate;
+  }
+  .bg-aurora::before {
+    top: -20rem;
+    left: -12rem;
+    background: var(--brand);
+  }
+  .bg-aurora::after {
+    top: -14rem;
+    right: -16rem;
+    background: var(--rose);
+    opacity: 0.16;
+    animation-delay: -9s;
+  }
+  /* Dotted grid that fades out towards the edges. */
+  .bg-dot-grid {
+    background-image: radial-gradient(
+      color-mix(in oklab, var(--ink) 14%, transparent) 1px,
+      transparent 1px
+    );
+    background-size: 22px 22px;
+    mask-image: radial-gradient(
+      ellipse 70% 60% at 50% 30%,
+      #000 30%,
+      transparent 75%
+    );
+  }
+  /* Static glow at the top of the signed-in app canvas. */
+  .bg-app-glow {
+    background:
+      radial-gradient(
+        60rem 22rem at 85% -8rem,
+        color-mix(in oklab, var(--brand) 12%, transparent),
+        transparent 70%
+      ),
+      radial-gradient(
+        40rem 18rem at 10% -10rem,
+        color-mix(in oklab, var(--rose) 7%, transparent),
+        transparent 70%
+      ),
+      var(--canvas);
+  }
+  /* 1px gradient border (cerulean -> rose) around a solid surface. */
+  .gradient-border {
+    border: 1px solid transparent;
+    background:
+      linear-gradient(var(--surface), var(--surface)) padding-box,
+      linear-gradient(
+          135deg,
+          color-mix(in oklab, var(--brand) 70%, transparent),
+          color-mix(in oklab, var(--rose) 60%, transparent)
+        )
+        border-box;
+  }
+  /* A light beam that travels around the border. */
+  .beam-border {
+    position: relative;
+    isolation: isolate;
+  }
+  .beam-border::before {
+    content: '';
+    position: absolute;
+    inset: -1px;
+    z-index: -1;
+    border-radius: inherit;
+    padding: 1px;
+    background: conic-gradient(
+      from var(--beam-angle),
+      transparent 0deg,
+      var(--brand) 40deg,
+      var(--rose) 80deg,
+      transparent 120deg,
+      transparent 360deg
+    );
+    -webkit-mask:
+      linear-gradient(#000 0 0) content-box,
+      linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+    animation: beam 6s linear infinite;
+  }
+  /* Lift + cerulean glow on hover for interactive cards. */
+  .hover-glow {
+    transition:
+      transform var(--duration-base) var(--ease-out),
+      border-color var(--duration-base) var(--ease-out),
+      box-shadow var(--duration-base) var(--ease-out);
+  }
+  .hover-glow:hover {
+    transform: translateY(-2px);
+    border-color: color-mix(in oklab, var(--brand) 45%, var(--line));
+    box-shadow: 0 12px 36px -14px
+      color-mix(in oklab, var(--brand) 55%, transparent);
+  }
+  /* Light sweep across solid buttons on hover. */
+  .shine {
+    overflow: hidden;
+  }
+  .shine::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+      110deg,
+      transparent 30%,
+      rgb(255 255 255 / 0.35) 50%,
+      transparent 70%
+    );
+    transform: translateX(-120%);
+    transition: transform 700ms var(--ease-out);
+    pointer-events: none;
+  }
+  .shine:hover::after {
+    transform: translateX(120%);
+  }
+  /* Pulsing status dot. */
+  .pulse-dot {
+    box-shadow: 0 0 0 0 color-mix(in oklab, currentColor 60%, transparent);
+    animation: pulse-dot 2.2s ease-out infinite;
+  }
+  /* Sections fade up as they scroll into view (where the browser supports scroll timelines). */
+  @supports (animation-timeline: view()) {
+    .reveal {
+      animation: reveal linear both;
+      animation-timeline: view();
+      animation-range: entry 0% cover 28%;
+    }
+  }
   .safe-bottom {
     padding-bottom: env(safe-area-inset-bottom);
   }
@@ -196,6 +344,45 @@
     );
     background-size: 200% 100%;
     animation: var(--animate-shimmer);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .reveal {
+    animation: none !important;
+  }
+}
+
+@keyframes aurora {
+  from {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  to {
+    transform: translate3d(6rem, 4rem, 0) scale(1.15);
+  }
+}
+@keyframes beam {
+  to {
+    --beam-angle: 360deg;
+  }
+}
+@keyframes pulse-dot {
+  0% {
+    box-shadow: 0 0 0 0 color-mix(in oklab, currentColor 55%, transparent);
+  }
+  80%,
+  100% {
+    box-shadow: 0 0 0 8px transparent;
+  }
+}
+@keyframes reveal {
+  from {
+    opacity: 0;
+    transform: translateY(24px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
   }
 }
 

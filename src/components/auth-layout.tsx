@@ -31,16 +31,19 @@ export function AuthLayout({ children }: { children: ReactNode }) {
         </main>
       </div>
       <aside className="border-line bg-surface relative hidden flex-col justify-between overflow-hidden border-l p-12 lg:flex">
-        <VaultArt className="mx-auto w-full max-w-md" />
-        <div className="max-w-md space-y-5">
+        <div className="bg-aurora" aria-hidden="true" />
+        <div className="bg-dot-grid absolute inset-0" aria-hidden="true" />
+        <VaultArt className="animate-float relative mx-auto w-full max-w-md" />
+        <div className="relative max-w-md space-y-5">
           <p className="text-ink text-xl font-semibold tracking-[-0.02em]">
-            Confidential documents, shared with exactly the people you name.
+            Confidential documents, shared with{' '}
+            <span className="text-gradient">exactly the people you name.</span>
           </p>
           <ul className="space-y-2.5">
             {FACTS.map((fact) => (
               <li key={fact} className="text-ink-muted flex gap-2.5 text-sm">
                 <Check
-                  className="text-ink mt-0.5 size-4 shrink-0"
+                  className="text-brand mt-0.5 size-4 shrink-0"
                   aria-hidden="true"
                 />
                 {fact}
