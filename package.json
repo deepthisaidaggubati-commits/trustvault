@@ -25,7 +25,8 @@
     "admin:promote": "dotenv-cli -e .env.local -- tsx scripts/admin/promote.ts",
     "admin:promote:prod": "dotenv-cli -e .env.prod-admin.local -- tsx scripts/admin/promote.ts",
     "audit:verify": "dotenv-cli -e .env.local -- tsx scripts/audit/verify.ts",
-    "audit:verify:prod": "dotenv-cli -e .env.prod-admin.local -- tsx scripts/audit/verify.ts"
+    "audit:verify:prod": "dotenv-cli -e .env.prod-admin.local -- tsx scripts/audit/verify.ts",
+    "demo:seed": "tsx scripts/demo/seed.ts"
   },
   "dependencies": {
     "@node-rs/argon2": "^2.2.2",

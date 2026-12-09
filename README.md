@@ -65,6 +65,16 @@ Make an account an admin (there is no UI or API for it; the change itself is aud
 npm run admin:promote -- you@example.com
 ```
 
+### Demo data for presentations
+
+`npm run demo:seed` creates five fictional `@example.com` accounts (an owner in Legal, one in Finance, a board member, a revoked auditor, and an outsider) with sample PDFs, an image, Markdown and CSV files, shares, a permission upgrade, a revocation, and several denied attempts. It only calls the app's public HTTP API, so the data is encrypted and audited exactly like real use. Random passwords are written to `manuals/demo-accounts.local.md` (git-ignored). Re-running reuses existing accounts and documents.
+
+```powershell
+npm run build; npm run start:test     # in one terminal (http://localhost:3100)
+npm run demo:seed                     # in another
+$env:BASE_URL = "https://trustvault-mcp8.vercel.app"; npm run demo:seed   # or seed the deployed app
+```
+
 ## Tests
 
 ```powershell
