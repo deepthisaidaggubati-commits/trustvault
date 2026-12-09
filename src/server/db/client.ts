@@ -3,6 +3,7 @@ import { setDefaultAutoSelectFamilyAttemptTimeout } from 'node:net';
 import { Pool } from 'pg';
 import { drizzle } from 'drizzle-orm/node-postgres';
 import * as schema from './schema';
+import { withExplicitVerifyFull } from './connection-string';
 import { env } from '@/lib/env';
 
 // Node 24 defaults Happy Eyeballs to 250ms, which can time out against cross-region Neon endpoints.
@@ -19,7 +20,8 @@ function getOrCreatePool(): Pool {
   const created =
     globalForPool.__tvPool ??
     new Pool({
-      connectionString: env.DATABASE_URL,
+      // Same TLS verification pg already applies, without the per-connection warning.
+      connectionString: withExplicitVerifyFull(env.DATABASE_URL),
       max: 5,
       // Short idle timeout + keepalive avoids picking up half-closed remote pooler sockets.
       idleTimeoutMillis: 4_000,
