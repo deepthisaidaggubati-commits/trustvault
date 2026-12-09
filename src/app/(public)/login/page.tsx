@@ -1,7 +1,6 @@
 import { redirect } from 'next/navigation';
 import { AuthForm } from '@/components/auth-form';
-import { PageContainer } from '@/components/page-container';
-import { SiteHeader } from '@/components/site-header';
+import { AuthLayout } from '@/components/auth-layout';
 import { getCurrentUser } from '@/server/services/users';
 
 export const dynamic = 'force-dynamic';
@@ -13,11 +12,8 @@ export default async function LoginPage() {
   }
 
   return (
-    <div className="flex min-h-screen flex-col">
-      <SiteHeader />
-      <PageContainer className="flex flex-1 items-center justify-center py-12">
-        <AuthForm mode="login" />
-      </PageContainer>
-    </div>
+    <AuthLayout>
+      <AuthForm mode="login" />
+    </AuthLayout>
   );
 }
