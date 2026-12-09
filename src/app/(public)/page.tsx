@@ -1,104 +1,215 @@
 import Link from 'next/link';
-import { ArrowRight, Lock, RotateCcw, FileCheck2 } from 'lucide-react';
+import {
+  ArrowRight,
+  Ban,
+  EyeOff,
+  FileLock2,
+  Fingerprint,
+  ListChecks,
+  RotateCcw,
+} from 'lucide-react';
 import { SiteHeader } from '@/components/site-header';
-import { PageContainer } from '@/components/page-container';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { VaultArt } from '@/components/ds/vault-art';
+import { Logo } from '@/components/ds/logo';
 import { getCurrentUser } from '@/server/services/users';
 
 export const dynamic = 'force-dynamic';
 
+// Every claim below maps to a control in the codebase (see THREATS.md); no invented numbers.
+const FEATURES = [
+  {
+    icon: FileLock2,
+    title: 'Private by default',
+    body: 'A new document is visible only to its owner. Contents are encrypted at rest with AES-256-GCM.',
+  },
+  {
+    icon: ListChecks,
+    title: 'Share with named people',
+    body: 'Grant view or view-and-download access to a specific account. There are no public links.',
+  },
+  {
+    icon: RotateCcw,
+    title: 'Revocation is immediate',
+    body: 'Access is checked in the database on every request, so a revoked share stops working on the next one.',
+  },
+  {
+    icon: Fingerprint,
+    title: 'Tamper-evident audit',
+    body: 'Uploads, shares, views, downloads and denials are hash-chained in an append-only log.',
+  },
+];
+
+const NOT_DONE = [
+  'No presigned or public URLs',
+  'No share tokens or magic links',
+  'No permissions stored in cookies',
+  'No cached private responses',
+];
+
+const STEPS = [
+  {
+    n: '01',
+    title: 'Upload',
+    body: 'The server checks the real file type and encrypts it.',
+  },
+  {
+    n: '02',
+    title: 'Share',
+    body: 'Pick a person by email and a permission level.',
+  },
+  {
+    n: '03',
+    title: 'Audit',
+    body: 'Views, downloads and denied attempts are recorded.',
+  },
+];
+
 export default async function LandingPage() {
-  // Reading session checks cookies() -> dynamic SSR so proxy CSP nonces apply,
-  // and lets signed-in users jump straight to their vault.
+  // Reading the session makes this page dynamic, so per-request CSP nonces apply.
   const user = await getCurrentUser();
 
   return (
-    <div className="flex min-h-screen flex-col">
+    <div className="flex min-h-dvh flex-col">
       <SiteHeader user={user} />
-      <PageContainer className="flex flex-col justify-center py-14 sm:py-24">
-        <section className="max-w-2xl space-y-6">
-          <p className="text-primary font-mono text-xs font-medium tracking-wider uppercase">
-            Confidential Document Vault
-          </p>
-          <h1 className="text-foreground text-3xl font-semibold tracking-tight sm:text-4xl">
-            Share sensitive files with server-enforced control and verifiable
-            history.
-          </h1>
-          <p className="text-muted-foreground text-base leading-relaxed">
-            Documents stay private to their owner until explicitly shared with
-            named colleagues. Revocation takes effect immediately on every
-            request, and every security event is recorded in an append-only,
-            hash-chained audit trail.
-          </p>
-          <div className="flex flex-wrap items-center gap-3 pt-2">
-            {user ? (
-              <Button asChild size="lg" className="gap-2">
-                <Link href="/documents" prefetch={false}>
-                  Open My Documents
-                  <ArrowRight className="size-4" aria-hidden="true" />
-                </Link>
-              </Button>
-            ) : (
-              <>
-                <Button asChild size="lg">
-                  <Link href="/signup">Create account</Link>
+      <main id="main" className="flex-1">
+        {/* Hero */}
+        <section className="mx-auto grid w-full max-w-6xl items-center gap-12 px-4 pt-16 pb-20 sm:px-6 sm:pt-24 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)]">
+          <div className="animate-enter space-y-6">
+            <p className="border-line bg-surface text-ink-muted inline-flex items-center gap-2 rounded-full border px-3 py-1 text-xs font-medium">
+              <span
+                className="bg-success size-1.5 rounded-full"
+                aria-hidden="true"
+              />
+              Confidential document sharing
+            </p>
+            <h1 className="text-ink text-4xl leading-[1.05] font-semibold tracking-[-0.03em] sm:text-5xl lg:text-[3.5rem]">
+              Share sensitive files.
+              <br />
+              <span className="text-ink-muted">Keep the control.</span>
+            </h1>
+            <p className="text-ink-muted max-w-xl text-base leading-relaxed sm:text-lg">
+              Documents stay private until you share them with a named
+              colleague. The server checks access on every request, and every
+              attempt is written to an append-only, hash-chained audit log.
+            </p>
+            <div className="flex flex-wrap items-center gap-3 pt-2">
+              {user ? (
+                <Button asChild size="lg" variant="accent">
+                  <Link href="/documents" prefetch={false}>
+                    Open My Documents
+                    <ArrowRight aria-hidden="true" />
+                  </Link>
                 </Button>
-                <Button asChild variant="outline" size="lg">
-                  <Link href="/login">Log in</Link>
-                </Button>
-              </>
-            )}
+              ) : (
+                <>
+                  <Button asChild size="lg" variant="accent">
+                    <Link href="/signup">
+                      Create account
+                      <ArrowRight aria-hidden="true" />
+                    </Link>
+                  </Button>
+                  <Button asChild variant="outline" size="lg">
+                    <Link href="/login">Log in</Link>
+                  </Button>
+                </>
+              )}
+            </div>
+          </div>
+          <div className="border-line bg-surface animate-enter rounded-lg border p-6 [animation-delay:80ms] sm:p-10">
+            <VaultArt className="w-full" />
           </div>
         </section>
 
-        <section className="mt-14 grid gap-4 sm:grid-cols-3">
-          <Card className="border-border shadow-none">
-            <CardHeader className="pb-2">
-              <Lock className="text-primary mb-2 size-4" aria-hidden="true" />
-              <CardTitle className="text-base font-semibold">
-                Private by default
-              </CardTitle>
-            </CardHeader>
-            <CardContent className="text-muted-foreground text-sm leading-relaxed">
-              Only you can see a file until you share it. Every byte is
-              encrypted at rest and checked against live database permissions.
-            </CardContent>
-          </Card>
-
-          <Card className="border-border shadow-none">
-            <CardHeader className="pb-2">
-              <RotateCcw
-                className="text-primary mb-2 size-4"
-                aria-hidden="true"
-              />
-              <CardTitle className="text-base font-semibold">
-                Immediate revocation
-              </CardTitle>
-            </CardHeader>
-            <CardContent className="text-muted-foreground text-sm leading-relaxed">
-              No presigned URLs, no public links, and no cached responses.
-              Revoking access stops every path on the very next request.
-            </CardContent>
-          </Card>
-
-          <Card className="border-border shadow-none">
-            <CardHeader className="pb-2">
-              <FileCheck2
-                className="text-primary mb-2 size-4"
-                aria-hidden="true"
-              />
-              <CardTitle className="text-base font-semibold">
-                Append-only audit
-              </CardTitle>
-            </CardHeader>
-            <CardContent className="text-muted-foreground text-sm leading-relaxed">
-              Uploads, shares, revocations, views, downloads, and logins are
-              hash-chained in Postgres. Entries cannot be edited or deleted.
-            </CardContent>
-          </Card>
+        {/* Features */}
+        <section
+          aria-labelledby="features-heading"
+          className="border-line bg-surface border-y"
+        >
+          <div className="mx-auto w-full max-w-6xl px-4 py-20 sm:px-6">
+            <h2
+              id="features-heading"
+              className="text-ink max-w-xl text-2xl font-semibold tracking-[-0.02em] sm:text-3xl"
+            >
+              Access control that lives on the server, not in the interface.
+            </h2>
+            <div className="border-line mt-12 grid gap-px overflow-hidden rounded-lg border bg-[var(--line)] sm:grid-cols-2">
+              {FEATURES.map(({ icon: Icon, title, body }) => (
+                <div key={title} className="bg-surface space-y-3 p-6 sm:p-8">
+                  <Icon className="text-ink size-5" aria-hidden="true" />
+                  <h3 className="text-ink text-base font-semibold">{title}</h3>
+                  <p className="text-ink-muted text-sm leading-relaxed">
+                    {body}
+                  </p>
+                </div>
+              ))}
+            </div>
+          </div>
         </section>
-      </PageContainer>
+
+        {/* How it works */}
+        <section
+          aria-labelledby="how-heading"
+          className="mx-auto w-full max-w-6xl px-4 py-20 sm:px-6"
+        >
+          <h2
+            id="how-heading"
+            className="text-ink text-2xl font-semibold tracking-[-0.02em] sm:text-3xl"
+          >
+            How it works
+          </h2>
+          <ol className="mt-10 grid gap-8 sm:grid-cols-3">
+            {STEPS.map((step) => (
+              <li key={step.n} className="border-line space-y-2 border-t pt-5">
+                <span className="text-ink-muted font-mono text-xs">
+                  {step.n}
+                </span>
+                <h3 className="text-ink text-lg font-semibold">{step.title}</h3>
+                <p className="text-ink-muted text-sm leading-relaxed">
+                  {step.body}
+                </p>
+              </li>
+            ))}
+          </ol>
+        </section>
+
+        {/* What it never does */}
+        <section className="mx-auto w-full max-w-6xl px-4 pb-24 sm:px-6">
+          <div className="bg-ink text-canvas grid gap-8 rounded-lg p-8 sm:p-12 lg:grid-cols-2 lg:items-center">
+            <div className="space-y-3">
+              <EyeOff className="size-6" aria-hidden="true" />
+              <h2 className="text-2xl font-semibold tracking-[-0.02em] sm:text-3xl">
+                What TrustVault never does
+              </h2>
+              <p className="max-w-md text-sm leading-relaxed opacity-75">
+                Every file request goes through the application and its
+                permission check. Nothing bypasses it.
+              </p>
+            </div>
+            <ul className="grid gap-3 sm:grid-cols-2">
+              {NOT_DONE.map((item) => (
+                <li
+                  key={item}
+                  className="flex items-center gap-2.5 rounded-md border border-current/15 px-4 py-3 text-sm"
+                >
+                  <Ban
+                    className="size-4 shrink-0 opacity-70"
+                    aria-hidden="true"
+                  />
+                  {item}
+                </li>
+              ))}
+            </ul>
+          </div>
+        </section>
+      </main>
+
+      <footer className="border-line border-t">
+        <div className="text-ink-muted mx-auto flex w-full max-w-6xl flex-col gap-3 px-4 py-8 text-sm sm:flex-row sm:items-center sm:justify-between sm:px-6">
+          <Logo />
+          <p>Built for confidential document sharing.</p>
+        </div>
+      </footer>
     </div>
   );
 }
