@@ -1,21 +1,16 @@
 import Link from 'next/link';
 import { headers } from 'next/headers';
 import { notFound, redirect } from 'next/navigation';
-import { ArrowLeft, Download } from 'lucide-react';
+import { ArrowLeft, Download, ShieldX } from 'lucide-react';
 import { AuditTable } from '@/components/audit-table';
 import { DeleteDocumentDialog } from '@/components/delete-document-dialog';
 import { DocumentPreview } from '@/components/document-preview';
 import { SharePanel } from '@/components/share-panel';
-import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from '@/components/ui/card';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { CopyButton } from '@/components/ds/copy-button';
+import { FileTypeIcon } from '@/components/ds/file-type-icon';
+import { AccessChip } from '@/components/ds/status-chip';
 import { requestMetaFromHeaders } from '@/server/security/request-meta';
 import { listForDocument } from '@/server/services/audit';
 import { getDocumentForActor } from '@/server/services/documents';
@@ -50,16 +45,23 @@ export default async function DocumentDetailPage({
 
   if (result.kind === 'forbidden') {
     return (
-      <div className="space-y-4 py-12">
-        <p className="text-destructive font-mono text-xs font-medium uppercase">
-          403
-        </p>
-        <h1 className="text-2xl font-semibold tracking-tight">Access denied</h1>
-        <p className="text-muted-foreground text-sm">
-          You do not have permission to view this document.
-        </p>
+      <div className="border-line bg-surface flex flex-col items-start gap-4 rounded-lg border p-6 sm:p-8">
+        <span className="border-danger/30 bg-danger/10 text-danger flex size-10 items-center justify-center rounded-full border">
+          <ShieldX className="size-5" aria-hidden="true" />
+        </span>
+        <div className="space-y-1.5">
+          <p className="text-ink-muted font-mono text-xs">403</p>
+          <h1 className="text-ink text-xl font-semibold tracking-[-0.02em]">
+            Access denied
+          </h1>
+          <p className="text-ink-muted text-sm">
+            You do not have permission to view this document.
+          </p>
+        </div>
         <Button asChild variant="outline">
-          <Link href="/documents">Back to documents</Link>
+          <Link href="/documents" prefetch={false}>
+            Back to documents
+          </Link>
         </Button>
       </div>
     );
@@ -92,179 +94,138 @@ export default async function DocumentDetailPage({
   const initialAuditCursor =
     auditRes?.kind === 'ok' ? auditRes.nextCursor : null;
 
-  const accessBadge = myAccess.isOwner
-    ? { label: 'Owner', variant: 'default' as const }
+  const accessLevel = myAccess.isOwner
+    ? ('owner' as const)
     : myAccess.share === 'download'
-      ? { label: 'Download', variant: 'secondary' as const }
+      ? ('download' as const)
       : myAccess.share === 'view'
-        ? { label: 'View only', variant: 'outline' as const }
-        : { label: 'Admin metadata', variant: 'outline' as const };
+        ? ('view' as const)
+        : ('metadata' as const);
+
+  const details = (
+    <dl className="divide-line border-line bg-surface divide-y rounded-lg border text-sm">
+      {[
+        { term: 'Owner', value: doc.ownerEmail, copy: false },
+        { term: 'Detected type', value: doc.mimeType, copy: false },
+        { term: 'Size', value: formatBytes(doc.sizeBytes), copy: false },
+        {
+          term: 'Uploaded',
+          value: `${doc.createdAt.toISOString().replace('T', ' ').slice(0, 19)} UTC`,
+          copy: false,
+        },
+      ].map((row) => (
+        <div
+          key={row.term}
+          className="grid grid-cols-[7.5rem_minmax(0,1fr)] gap-3 px-4 py-3"
+        >
+          <dt className="text-ink-muted">{row.term}</dt>
+          <dd className="text-ink truncate font-mono text-xs leading-5">
+            {row.value}
+          </dd>
+        </div>
+      ))}
+      <div className="space-y-2 px-4 py-3">
+        <div className="flex items-center justify-between gap-2">
+          <dt className="text-ink-muted">SHA-256</dt>
+          <CopyButton value={doc.sha256} label="Copy hash" />
+        </div>
+        <dd className="text-ink font-mono text-[11px] leading-relaxed break-all">
+          {doc.sha256}
+        </dd>
+      </div>
+    </dl>
+  );
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-4">
-        <div className="min-w-0 space-y-1">
-          <Link
-            href={myAccess.isOwner ? '/documents' : '/shared'}
-            className="text-muted-foreground hover:text-foreground inline-flex items-center gap-1.5 text-xs"
-          >
-            <ArrowLeft className="size-3.5" aria-hidden="true" />
-            {myAccess.isOwner
-              ? 'Back to My Documents'
-              : 'Back to Shared with me'}
-          </Link>
-          <div className="flex flex-wrap items-center gap-2.5">
-            <h1 className="truncate text-2xl font-semibold tracking-tight">
+      <Link
+        href={myAccess.isOwner ? '/documents' : '/shared'}
+        prefetch={false}
+        className="text-ink-muted hover:text-ink inline-flex items-center gap-1.5 text-sm"
+      >
+        <ArrowLeft className="size-4" aria-hidden="true" />
+        {myAccess.isOwner ? 'My documents' : 'Shared with me'}
+      </Link>
+
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+        <div className="flex min-w-0 items-start gap-3">
+          <FileTypeIcon mimeType={doc.mimeType} className="size-11" />
+          <div className="min-w-0 space-y-1.5">
+            <h1 className="text-ink text-xl font-semibold tracking-[-0.02em] break-all sm:text-2xl">
               {doc.filename}
             </h1>
-            <Badge variant={accessBadge.variant}>{accessBadge.label}</Badge>
+            <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
+              <AccessChip level={accessLevel} />
+              <span className="text-ink-muted font-mono text-xs">
+                {formatBytes(doc.sizeBytes)} ·{' '}
+                {doc.createdAt.toISOString().slice(0, 10)}
+              </span>
+            </div>
           </div>
         </div>
+        {(myAccess.canDownload || myAccess.canManage) && (
+          <div className="flex shrink-0 flex-wrap gap-2">
+            {/* Shown only when the server says this user may download; the download route re-checks. */}
+            {myAccess.canDownload && (
+              <Button asChild>
+                <a
+                  href={`/api/documents/${doc.id}/download`}
+                  download={doc.filename}
+                >
+                  <Download aria-hidden="true" />
+                  Download
+                </a>
+              </Button>
+            )}
+            {myAccess.canManage && (
+              <DeleteDocumentDialog
+                documentId={doc.id}
+                filename={doc.filename}
+              />
+            )}
+          </div>
+        )}
       </div>
 
-      <div className="grid gap-6 lg:grid-cols-3">
-        <div className="lg:col-span-2">
+      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,24rem)] lg:items-start">
+        <section aria-label="Preview" className="min-w-0">
+          <DocumentPreview
+            documentId={doc.id}
+            filename={doc.filename}
+            mimeType={doc.mimeType}
+            canView={myAccess.canView}
+          />
+        </section>
+
+        <aside className="min-w-0 lg:sticky lg:top-6">
           {myAccess.canManage ? (
-            <Tabs defaultValue="preview" className="space-y-4">
+            // Access and Audit tabs exist only for the owner/admin; the APIs behind them check again.
+            <Tabs defaultValue="access" className="gap-5">
               <TabsList>
-                <TabsTrigger value="preview">Preview</TabsTrigger>
+                <TabsTrigger value="access">Access</TabsTrigger>
+                <TabsTrigger value="details">Details</TabsTrigger>
                 <TabsTrigger value="audit">Audit</TabsTrigger>
               </TabsList>
-              <TabsContent value="preview">
-                <Card className="border-border shadow-none">
-                  <CardHeader className="pb-3">
-                    <CardTitle className="text-base font-semibold">
-                      Preview
-                    </CardTitle>
-                  </CardHeader>
-                  <CardContent>
-                    <DocumentPreview
-                      documentId={doc.id}
-                      filename={doc.filename}
-                      mimeType={doc.mimeType}
-                      canView={myAccess.canView}
-                    />
-                  </CardContent>
-                </Card>
+              <TabsContent value="access">
+                <SharePanel documentId={doc.id} initialShares={initialShares} />
               </TabsContent>
+              <TabsContent value="details">{details}</TabsContent>
               <TabsContent value="audit">
-                <Card className="border-border shadow-none">
-                  <CardHeader className="pb-3">
-                    <CardTitle className="text-base font-semibold">
-                      Document audit trail
-                    </CardTitle>
-                    <CardDescription>
-                      Recorded access, sharing, and lifecycle events for this
-                      document.
-                    </CardDescription>
-                  </CardHeader>
-                  <CardContent>
-                    <AuditTable
-                      endpoint={`/api/documents/${doc.id}/audit`}
-                      initialEntries={initialAuditEntries}
-                      initialNextCursor={initialAuditCursor}
-                      hideDocumentColumn
-                    />
-                  </CardContent>
-                </Card>
+                <AuditTable
+                  endpoint={`/api/documents/${doc.id}/audit`}
+                  initialEntries={initialAuditEntries}
+                  initialNextCursor={initialAuditCursor}
+                  hideDocumentColumn
+                />
               </TabsContent>
             </Tabs>
           ) : (
-            <Card className="border-border shadow-none">
-              <CardHeader className="pb-3">
-                <CardTitle className="text-base font-semibold">
-                  Preview
-                </CardTitle>
-              </CardHeader>
-              <CardContent>
-                <DocumentPreview
-                  documentId={doc.id}
-                  filename={doc.filename}
-                  mimeType={doc.mimeType}
-                  canView={myAccess.canView}
-                />
-              </CardContent>
-            </Card>
+            <div className="space-y-3">
+              <h2 className="text-ink text-sm font-medium">Details</h2>
+              {details}
+            </div>
           )}
-        </div>
-
-        <div className="space-y-4">
-          <Card className="border-border shadow-none">
-            <CardHeader className="pb-3">
-              <CardTitle className="text-base font-semibold">Details</CardTitle>
-            </CardHeader>
-            <CardContent className="space-y-3 text-sm">
-              <div>
-                <p className="text-muted-foreground text-xs">Owner</p>
-                <p className="text-foreground truncate font-mono text-xs">
-                  {doc.ownerEmail}
-                </p>
-              </div>
-              <div>
-                <p className="text-muted-foreground text-xs">Detected type</p>
-                <p className="text-foreground font-mono text-xs">
-                  {doc.mimeType}
-                </p>
-              </div>
-              <div>
-                <p className="text-muted-foreground text-xs">Size</p>
-                <p className="text-foreground font-mono text-xs">
-                  {formatBytes(doc.sizeBytes)}
-                </p>
-              </div>
-              <div>
-                <p className="text-muted-foreground text-xs">Uploaded</p>
-                <p className="text-foreground font-mono text-xs">
-                  {`${doc.createdAt.toISOString().replace('T', ' ').slice(0, 19)} UTC`}
-                </p>
-              </div>
-              <div>
-                <p className="text-muted-foreground text-xs">SHA-256</p>
-                <p className="text-muted-foreground font-mono text-[11px] break-all">
-                  {doc.sha256}
-                </p>
-              </div>
-            </CardContent>
-          </Card>
-
-          {(myAccess.canDownload || myAccess.canManage) && (
-            <Card className="border-border shadow-none">
-              <CardHeader className="pb-3">
-                <CardTitle className="text-base font-semibold">
-                  Actions
-                </CardTitle>
-              </CardHeader>
-              <CardContent className="space-y-2.5">
-                {myAccess.canDownload && (
-                  <Button
-                    asChild
-                    variant="outline"
-                    size="sm"
-                    className="w-full gap-2"
-                  >
-                    <a
-                      href={`/api/documents/${doc.id}/download`}
-                      download={doc.filename}
-                    >
-                      <Download className="size-4" aria-hidden="true" />
-                      Download
-                    </a>
-                  </Button>
-                )}
-                {myAccess.canManage && (
-                  <DeleteDocumentDialog
-                    documentId={doc.id}
-                    filename={doc.filename}
-                  />
-                )}
-              </CardContent>
-            </Card>
-          )}
-
-          {myAccess.canManage && (
-            <SharePanel documentId={doc.id} initialShares={initialShares} />
-          )}
-        </div>
+        </aside>
       </div>
     </div>
   );

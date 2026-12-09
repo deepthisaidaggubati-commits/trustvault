@@ -52,12 +52,14 @@ export function DocumentPreview({
 
   if (!canView) {
     return (
-      <div className="border-border flex flex-col items-center justify-center gap-2 rounded-md border border-dashed px-6 py-16 text-center">
-        <Lock className="text-muted-foreground size-6" aria-hidden="true" />
-        <p className="text-foreground text-sm font-medium">
+      <div className="border-line bg-surface-2 flex min-h-80 flex-col items-center justify-center gap-3 rounded-lg border border-dashed px-6 py-16 text-center">
+        <span className="border-line bg-surface text-ink-muted flex size-11 items-center justify-center rounded-full border">
+          <Lock className="size-5" aria-hidden="true" />
+        </span>
+        <p className="text-ink text-sm font-medium">
           Content preview unavailable
         </p>
-        <p className="text-muted-foreground text-xs">
+        <p className="text-ink-muted max-w-sm text-sm">
           You have metadata access only. Only the owner or authorized recipients
           can view content.
         </p>
@@ -72,14 +74,14 @@ export function DocumentPreview({
       return (
         <div
           role="alert"
-          className="border-destructive/40 bg-destructive/10 text-destructive rounded-md border px-4 py-3 text-sm"
+          className="border-danger/30 bg-danger/8 text-danger rounded-md border px-4 py-3 text-sm"
         >
           Unable to load image preview.
         </div>
       );
     }
     return (
-      <div className="border-border bg-muted/20 relative flex min-h-48 items-center justify-center overflow-hidden rounded-md border p-4">
+      <div className="border-line bg-surface-2 relative flex min-h-80 items-center justify-center overflow-hidden rounded-lg border p-4 sm:p-6">
         {imageState === 'loading' && (
           <Skeleton className="h-64 w-full rounded-md" />
         )}
@@ -92,7 +94,7 @@ export function DocumentPreview({
           className={
             imageState === 'loading'
               ? 'sr-only'
-              : 'max-h-[600px] w-auto rounded object-contain'
+              : 'max-h-[70dvh] w-auto rounded-sm object-contain'
           }
         />
       </div>
@@ -104,7 +106,7 @@ export function DocumentPreview({
       <iframe
         src={viewUrl}
         title={filename}
-        className="border-border bg-background h-[600px] w-full rounded-md border"
+        className="border-line bg-surface h-[70dvh] min-h-96 w-full rounded-lg border"
       />
     );
   }
@@ -114,17 +116,17 @@ export function DocumentPreview({
       return (
         <div
           role="alert"
-          className="border-destructive/40 bg-destructive/10 text-destructive rounded-md border px-4 py-3 text-sm"
+          className="border-danger/30 bg-danger/8 text-danger rounded-md border px-4 py-3 text-sm"
         >
           {textState.error}
         </div>
       );
     }
     if (textState.content === null) {
-      return <Skeleton className="h-64 w-full rounded-md" />;
+      return <Skeleton className="h-80 w-full rounded-lg" />;
     }
     return (
-      <pre className="border-border bg-muted/30 text-foreground max-h-[600px] overflow-auto rounded-md border p-4 font-mono text-xs leading-relaxed break-words whitespace-pre-wrap">
+      <pre className="border-line bg-surface text-ink max-h-[70dvh] overflow-auto rounded-lg border p-5 font-mono text-[0.8125rem] leading-relaxed break-words whitespace-pre-wrap">
         {textState.content}
       </pre>
     );

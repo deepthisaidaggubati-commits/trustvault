@@ -1,15 +1,19 @@
+'use client';
+
 import Link from 'next/link';
 import { FileText } from 'lucide-react';
-import { Badge } from '@/components/ui/badge';
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from '@/components/ui/table';
 import { UploadDialog } from '@/components/upload-dialog';
+import { EmptyState } from '@/components/ds/empty-state';
+import { FileTypeIcon, fileKindLabel } from '@/components/ds/file-type-icon';
+import { SharingChip } from '@/components/ds/status-chip';
+import {
+  ListToolbar,
+  NoMatches,
+  applyListParams,
+  formatBytes,
+  formatDate,
+  useListParams,
+} from '@/components/ds/list-controls';
 
 export type DocumentListRow = {
   id: string;
@@ -20,115 +24,113 @@ export type DocumentListRow = {
   shareCount: number;
 };
 
-function formatBytes(bytes: number): string {
-  if (bytes < 1024) return `${bytes} B`;
-  if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
-  return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
-}
-
-function shortType(mime: string): string {
-  switch (mime) {
-    case 'application/pdf':
-      return 'PDF';
-    case 'text/plain':
-      return 'TEXT';
-    default:
-      return mime.replace('image/', '').toUpperCase();
-  }
-}
-
 export function DocumentTable({ documents }: { documents: DocumentListRow[] }) {
+  const params = useListParams();
+
   if (documents.length === 0) {
     return (
-      <div className="border-border flex flex-col items-center justify-center gap-3 rounded-md border border-dashed px-6 py-16 text-center">
-        <FileText className="text-muted-foreground size-8" aria-hidden="true" />
-        <div className="space-y-1">
-          <p className="text-foreground text-sm font-medium">
-            No documents yet. Upload your first file.
-          </p>
-          <p className="text-muted-foreground text-xs">
-            Only you can see this until you share it.
-          </p>
-        </div>
-        <UploadDialog triggerLabel="Upload your first file" />
-      </div>
+      <EmptyState
+        icon={FileText}
+        title="No documents yet. Upload your first file."
+        description="Only you can see this until you share it."
+        action={<UploadDialog triggerLabel="Upload your first file" />}
+      />
     );
   }
 
+  const rows = applyListParams(documents, params, (d) => d.createdAt);
+
   return (
     <>
-      {/* Desktop / tablet table */}
-      <div className="border-border hidden rounded-md border sm:block">
-        <Table>
-          <TableHeader>
-            <TableRow>
-              <TableHead>Name</TableHead>
-              <TableHead>Type</TableHead>
-              <TableHead>Size</TableHead>
-              <TableHead>Uploaded</TableHead>
-              <TableHead className="text-right">Shared with</TableHead>
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            {documents.map((doc) => (
-              <TableRow key={doc.id}>
-                <TableCell className="max-w-[280px] truncate font-medium">
-                  <Link
-                    href={`/documents/${doc.id}`}
-                    prefetch={false}
-                    className="focus-visible:outline-ring underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2"
+      <ListToolbar params={params} searchLabel="Search documents" />
+      {rows.length === 0 ? (
+        <NoMatches onClear={params.clear} />
+      ) : (
+        <>
+          {/* Desktop / tablet table */}
+          <div className="border-line bg-surface hidden overflow-hidden rounded-lg border md:block">
+            <table className="w-full text-sm">
+              <thead>
+                <tr className="border-line text-ink-muted border-b text-left text-xs">
+                  <th scope="col" className="px-4 py-3 font-medium">
+                    Name
+                  </th>
+                  <th scope="col" className="px-4 py-3 font-medium">
+                    Size
+                  </th>
+                  <th scope="col" className="px-4 py-3 font-medium">
+                    Uploaded
+                  </th>
+                  <th scope="col" className="px-4 py-3 text-right font-medium">
+                    Sharing
+                  </th>
+                </tr>
+              </thead>
+              <tbody>
+                {rows.map((doc) => (
+                  <tr
+                    key={doc.id}
+                    className="border-line hover:bg-surface-2 group relative border-b transition-colors last:border-b-0"
                   >
-                    {doc.filename}
-                  </Link>
-                </TableCell>
-                <TableCell>
-                  <Badge variant="outline" className="font-mono text-[11px]">
-                    {shortType(doc.mimeType)}
-                  </Badge>
-                </TableCell>
-                <TableCell className="text-muted-foreground font-mono text-xs">
-                  {formatBytes(doc.sizeBytes)}
-                </TableCell>
-                <TableCell className="text-muted-foreground font-mono text-xs">
-                  {doc.createdAt.toISOString().slice(0, 10)}
-                </TableCell>
-                <TableCell className="text-muted-foreground text-right font-mono text-xs">
-                  {doc.shareCount}
-                </TableCell>
-              </TableRow>
-            ))}
-          </TableBody>
-        </Table>
-      </div>
+                    <td className="max-w-0 px-4 py-3">
+                      <div className="flex items-center gap-3">
+                        <FileTypeIcon mimeType={doc.mimeType} />
+                        <div className="min-w-0">
+                          {/* The link's ::after covers the row, so the whole row is clickable. */}
+                          <Link
+                            href={`/documents/${doc.id}`}
+                            prefetch={false}
+                            className="text-ink block truncate font-medium after:absolute after:inset-0 hover:underline hover:underline-offset-4"
+                          >
+                            {doc.filename}
+                          </Link>
+                          <span className="text-ink-muted text-xs">
+                            {fileKindLabel(doc.mimeType)}
+                          </span>
+                        </div>
+                      </div>
+                    </td>
+                    <td className="text-ink-muted px-4 py-3 font-mono text-xs whitespace-nowrap">
+                      {formatBytes(doc.sizeBytes)}
+                    </td>
+                    <td className="text-ink-muted px-4 py-3 font-mono text-xs whitespace-nowrap">
+                      {formatDate(doc.createdAt)}
+                    </td>
+                    <td className="px-4 py-3 text-right">
+                      <SharingChip count={doc.shareCount} />
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
 
-      {/* Mobile stacked rows (down to 360px) */}
-      <div className="space-y-3 sm:hidden">
-        {documents.map((doc) => (
-          <Link
-            key={doc.id}
-            href={`/documents/${doc.id}`}
-            prefetch={false}
-            className="border-border hover:bg-muted/40 block rounded-md border p-4 transition-colors"
-          >
-            <div className="flex items-start justify-between gap-2">
-              <span className="text-foreground truncate text-sm font-medium">
-                {doc.filename}
-              </span>
-              <Badge
-                variant="outline"
-                className="shrink-0 font-mono text-[11px]"
-              >
-                {shortType(doc.mimeType)}
-              </Badge>
-            </div>
-            <div className="text-muted-foreground mt-2 flex flex-wrap gap-x-4 gap-y-1 font-mono text-xs">
-              <span>{formatBytes(doc.sizeBytes)}</span>
-              <span>{doc.createdAt.toISOString().slice(0, 10)}</span>
-              <span>Shared: {doc.shareCount}</span>
-            </div>
-          </Link>
-        ))}
-      </div>
+          {/* Phones: one card per document */}
+          <ul className="space-y-2 md:hidden">
+            {rows.map((doc) => (
+              <li key={doc.id}>
+                <Link
+                  href={`/documents/${doc.id}`}
+                  prefetch={false}
+                  className="border-line bg-surface active:bg-surface-2 flex items-center gap-3 rounded-lg border p-3.5 transition-colors"
+                >
+                  <FileTypeIcon mimeType={doc.mimeType} className="size-10" />
+                  <div className="min-w-0 flex-1">
+                    <span className="text-ink block truncate text-sm font-medium">
+                      {doc.filename}
+                    </span>
+                    <span className="text-ink-muted mt-0.5 flex flex-wrap gap-x-3 font-mono text-xs">
+                      <span>{formatBytes(doc.sizeBytes)}</span>
+                      <span>{formatDate(doc.createdAt)}</span>
+                    </span>
+                  </div>
+                  <SharingChip count={doc.shareCount} />
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </>
+      )}
     </>
   );
 }

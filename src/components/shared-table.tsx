@@ -1,110 +1,130 @@
-import Link from 'next/link';
-import { Share2 } from 'lucide-react';
-import { Badge } from '@/components/ui/badge';
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from '@/components/ui/table';
-import type { SharedDocumentSummary } from '@/server/services/documents';
+'use client';
 
-export function SharedTable({
-  documents,
-}: {
-  documents: SharedDocumentSummary[];
-}) {
+import Link from 'next/link';
+import { Inbox } from 'lucide-react';
+import { EmptyState } from '@/components/ds/empty-state';
+import { FileTypeIcon, fileKindLabel } from '@/components/ds/file-type-icon';
+import { AccessChip } from '@/components/ds/status-chip';
+import {
+  ListToolbar,
+  NoMatches,
+  applyListParams,
+  formatDate,
+  useListParams,
+} from '@/components/ds/list-controls';
+
+export type SharedListRow = {
+  id: string;
+  filename: string;
+  mimeType: string;
+  sizeBytes: number;
+  ownerEmail: string;
+  permission: 'view' | 'download';
+  grantedAt: Date;
+};
+
+export function SharedTable({ documents }: { documents: SharedListRow[] }) {
+  const params = useListParams();
+
   if (documents.length === 0) {
     return (
-      <div className="border-border flex flex-col items-center justify-center gap-3 rounded-md border border-dashed px-6 py-16 text-center">
-        <Share2 className="text-muted-foreground size-8" aria-hidden="true" />
-        <div className="space-y-1">
-          <p className="text-foreground text-sm font-medium">
-            No documents have been shared with you yet.
-          </p>
-          <p className="text-muted-foreground text-xs">
-            Documents shared directly with your account will appear here.
-          </p>
-        </div>
-      </div>
+      <EmptyState
+        icon={Inbox}
+        title="No documents have been shared with you yet."
+        description="When someone shares a document with your email address, it appears here."
+      />
     );
   }
 
+  const rows = applyListParams(documents, params, (d) => d.grantedAt);
+
   return (
     <>
-      <div className="border-border hidden rounded-md border sm:block">
-        <Table>
-          <TableHeader>
-            <TableRow>
-              <TableHead>Name</TableHead>
-              <TableHead>Owner</TableHead>
-              <TableHead>Your access</TableHead>
-              <TableHead className="text-right">Shared on</TableHead>
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            {documents.map((doc) => (
-              <TableRow key={doc.id}>
-                <TableCell className="max-w-[260px] truncate font-medium">
-                  <Link
-                    href={`/documents/${doc.id}`}
-                    prefetch={false}
-                    className="focus-visible:outline-ring underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2"
+      <ListToolbar params={params} searchLabel="Search shared documents" />
+      {rows.length === 0 ? (
+        <NoMatches onClear={params.clear} />
+      ) : (
+        <>
+          <div className="border-line bg-surface hidden overflow-hidden rounded-lg border md:block">
+            <table className="w-full text-sm">
+              <thead>
+                <tr className="border-line text-ink-muted border-b text-left text-xs">
+                  <th scope="col" className="px-4 py-3 font-medium">
+                    Name
+                  </th>
+                  <th scope="col" className="px-4 py-3 font-medium">
+                    Owner
+                  </th>
+                  <th scope="col" className="px-4 py-3 font-medium">
+                    Your access
+                  </th>
+                  <th scope="col" className="px-4 py-3 text-right font-medium">
+                    Shared on
+                  </th>
+                </tr>
+              </thead>
+              <tbody>
+                {rows.map((doc) => (
+                  <tr
+                    key={doc.id}
+                    className="border-line hover:bg-surface-2 relative border-b transition-colors last:border-b-0"
                   >
-                    {doc.filename}
-                  </Link>
-                </TableCell>
-                <TableCell className="text-muted-foreground max-w-[220px] truncate font-mono text-xs">
-                  {doc.ownerEmail}
-                </TableCell>
-                <TableCell>
-                  <Badge
-                    variant={
-                      doc.permission === 'download' ? 'secondary' : 'outline'
-                    }
-                  >
-                    {doc.permission === 'download' ? 'Download' : 'View'}
-                  </Badge>
-                </TableCell>
-                <TableCell className="text-muted-foreground text-right font-mono text-xs">
-                  {doc.grantedAt.toISOString().slice(0, 10)}
-                </TableCell>
-              </TableRow>
-            ))}
-          </TableBody>
-        </Table>
-      </div>
+                    <td className="max-w-0 px-4 py-3">
+                      <div className="flex items-center gap-3">
+                        <FileTypeIcon mimeType={doc.mimeType} />
+                        <div className="min-w-0">
+                          <Link
+                            href={`/documents/${doc.id}`}
+                            prefetch={false}
+                            className="text-ink block truncate font-medium after:absolute after:inset-0 hover:underline hover:underline-offset-4"
+                          >
+                            {doc.filename}
+                          </Link>
+                          <span className="text-ink-muted text-xs">
+                            {fileKindLabel(doc.mimeType)}
+                          </span>
+                        </div>
+                      </div>
+                    </td>
+                    <td className="text-ink-muted max-w-[220px] truncate px-4 py-3 font-mono text-xs">
+                      {doc.ownerEmail}
+                    </td>
+                    <td className="px-4 py-3">
+                      <AccessChip level={doc.permission} />
+                    </td>
+                    <td className="text-ink-muted px-4 py-3 text-right font-mono text-xs whitespace-nowrap">
+                      {formatDate(doc.grantedAt)}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
 
-      <div className="space-y-3 sm:hidden">
-        {documents.map((doc) => (
-          <Link
-            key={doc.id}
-            href={`/documents/${doc.id}`}
-            prefetch={false}
-            className="border-border hover:bg-muted/40 block rounded-md border p-4 transition-colors"
-          >
-            <div className="flex items-start justify-between gap-2">
-              <span className="text-foreground truncate text-sm font-medium">
-                {doc.filename}
-              </span>
-              <Badge
-                variant={
-                  doc.permission === 'download' ? 'secondary' : 'outline'
-                }
-                className="shrink-0"
-              >
-                {doc.permission === 'download' ? 'Download' : 'View'}
-              </Badge>
-            </div>
-            <div className="text-muted-foreground mt-2 flex flex-wrap gap-x-4 gap-y-1 font-mono text-xs">
-              <span className="truncate">{doc.ownerEmail}</span>
-              <span>{doc.grantedAt.toISOString().slice(0, 10)}</span>
-            </div>
-          </Link>
-        ))}
-      </div>
+          <ul className="space-y-2 md:hidden">
+            {rows.map((doc) => (
+              <li key={doc.id}>
+                <Link
+                  href={`/documents/${doc.id}`}
+                  prefetch={false}
+                  className="border-line bg-surface active:bg-surface-2 flex items-center gap-3 rounded-lg border p-3.5 transition-colors"
+                >
+                  <FileTypeIcon mimeType={doc.mimeType} className="size-10" />
+                  <div className="min-w-0 flex-1">
+                    <span className="text-ink block truncate text-sm font-medium">
+                      {doc.filename}
+                    </span>
+                    <span className="text-ink-muted mt-0.5 block truncate font-mono text-xs">
+                      {doc.ownerEmail}
+                    </span>
+                  </div>
+                  <AccessChip level={doc.permission} />
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </>
+      )}
     </>
   );
 }

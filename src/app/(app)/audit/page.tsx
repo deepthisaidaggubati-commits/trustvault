@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import { ShieldCheck } from 'lucide-react';
 import { AuditTable } from '@/components/audit-table';
+import { PageHeader } from '@/components/ds/page-header';
 import { Button } from '@/components/ui/button';
 import { listForActor } from '@/server/services/audit';
 import { getCurrentUser } from '@/server/services/users';
@@ -21,31 +22,31 @@ export default async function AuditPage() {
   }));
 
   return (
-    <div className="space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-4">
-        <div className="space-y-1">
-          <h1 className="text-2xl font-semibold tracking-tight">Audit Trail</h1>
-          <p className="text-muted-foreground text-sm">
-            {user.role === 'admin'
-              ? 'System-wide security and document events across TrustVault.'
-              : 'Events for documents you own and your account authentication activity.'}
-          </p>
-        </div>
-        {user.role === 'admin' && (
-          <Button asChild variant="outline" size="sm" className="gap-2">
-            <Link href="/admin">
-              <ShieldCheck className="size-4" aria-hidden="true" />
-              Verify chain
-            </Link>
-          </Button>
-        )}
-      </div>
+    <>
+      <PageHeader
+        title="Audit"
+        description={
+          user.role === 'admin'
+            ? 'Every security and document event across TrustVault.'
+            : 'Events for documents you own, and activity on your account.'
+        }
+        actions={
+          user.role === 'admin' && (
+            <Button asChild variant="outline">
+              <Link href="/admin" prefetch={false}>
+                <ShieldCheck aria-hidden="true" />
+                Verify chain
+              </Link>
+            </Button>
+          )
+        }
+      />
 
       <AuditTable
         endpoint="/api/audit"
         initialEntries={serializedEntries}
         initialNextCursor={page.nextCursor}
       />
-    </div>
+    </>
   );
 }

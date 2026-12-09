@@ -2,7 +2,7 @@
 
 import { useRef, useState, type DragEvent, type ChangeEvent } from 'react';
 import { useRouter } from 'next/navigation';
-import { FileUp, Loader2, Upload } from 'lucide-react';
+import { CircleAlert, FileUp, Loader2, Upload, X } from 'lucide-react';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
 import {
@@ -14,6 +14,7 @@ import {
   DialogTitle,
   DialogTrigger,
 } from '@/components/ui/dialog';
+import { FileTypeIcon } from '@/components/ds/file-type-icon';
 import { cn } from '@/lib/utils';
 
 const MAX_BYTES = 4 * 1024 * 1024;
@@ -126,7 +127,7 @@ export function UploadDialog({
         return;
       }
 
-      toast.success('Document uploaded and encrypted.');
+      toast.success('Document uploaded.');
       setSelectedFile(null);
       setProgress(null);
       setOpen(false);
@@ -154,17 +155,17 @@ export function UploadDialog({
       }}
     >
       <DialogTrigger asChild>
-        <Button size="sm" className="gap-2">
-          <Upload className="size-4" aria-hidden="true" />
+        <Button>
+          <Upload aria-hidden="true" />
           {triggerLabel}
         </Button>
       </DialogTrigger>
-      <DialogContent className="sm:max-w-md">
+      <DialogContent>
         <DialogHeader>
-          <DialogTitle>Upload confidential document</DialogTitle>
+          <DialogTitle>Upload a document</DialogTitle>
           <DialogDescription>
-            Files stay private to you until shared. Encrypted at rest with
-            AES-256-GCM.
+            Only you can see it until you share it. The server encrypts it
+            before storing it.
           </DialogDescription>
         </DialogHeader>
 
@@ -172,9 +173,13 @@ export function UploadDialog({
           {error && (
             <div
               role="alert"
-              className="border-destructive/40 bg-destructive/10 text-destructive rounded-md border px-3 py-2 text-sm"
+              className="border-danger/30 bg-danger/8 text-danger flex items-start gap-2 rounded-md border px-3 py-2.5 text-sm"
             >
-              {error}
+              <CircleAlert
+                className="mt-0.5 size-4 shrink-0"
+                aria-hidden="true"
+              />
+              <span>{error}</span>
             </div>
           )}
 
@@ -186,28 +191,52 @@ export function UploadDialog({
             onDragLeave={() => setDragging(false)}
             onDrop={handleDrop}
             className={cn(
-              'flex flex-col items-center justify-center gap-2 rounded-md border border-dashed px-4 py-8 text-center transition-colors',
+              'flex flex-col items-center justify-center gap-3 rounded-lg border border-dashed px-4 py-8 text-center transition-colors duration-(--duration-fast)',
               dragging
-                ? 'border-primary bg-primary/5'
-                : 'border-border bg-muted/30',
+                ? 'border-brand bg-brand/5'
+                : 'border-line-strong bg-surface-2',
             )}
           >
-            <FileUp
-              className="text-muted-foreground size-6"
-              aria-hidden="true"
-            />
-            <div className="space-y-1">
-              <p className="text-foreground text-sm font-medium">
-                {selectedFile
-                  ? selectedFile.name
-                  : 'Drop a file here or browse'}
-              </p>
-              <p className="text-muted-foreground text-xs">
-                {selectedFile
-                  ? formatBytes(selectedFile.size)
-                  : 'Max 4 MB · PDF, PNG, JPEG, WEBP, GIF, TXT, MD, CSV'}
-              </p>
-            </div>
+            {selectedFile ? (
+              <div className="border-line bg-surface flex w-full items-center gap-3 rounded-md border p-3 text-left">
+                <FileTypeIcon mimeType={selectedFile.type} />
+                <div className="min-w-0 flex-1">
+                  <p className="text-ink truncate text-sm font-medium">
+                    {selectedFile.name}
+                  </p>
+                  <p className="text-ink-muted font-mono text-xs">
+                    {formatBytes(selectedFile.size)}
+                  </p>
+                </div>
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="icon-sm"
+                  onClick={() => {
+                    selectFile(null);
+                    if (inputRef.current) inputRef.current.value = '';
+                  }}
+                  disabled={uploading}
+                  aria-label="Remove selected file"
+                >
+                  <X aria-hidden="true" />
+                </Button>
+              </div>
+            ) : (
+              <>
+                <span className="border-line bg-surface text-ink-muted flex size-10 items-center justify-center rounded-full border">
+                  <FileUp className="size-5" aria-hidden="true" />
+                </span>
+                <div className="space-y-1">
+                  <p className="text-ink text-sm font-medium">
+                    Drop a file here, or choose one
+                  </p>
+                  <p className="text-ink-muted text-xs">
+                    Up to 4 MB · PDF, PNG, JPEG, WEBP, GIF, TXT, MD, CSV
+                  </p>
+                </div>
+              </>
+            )}
             <input
               ref={inputRef}
               type="file"
@@ -217,22 +246,26 @@ export function UploadDialog({
               onChange={handleFileChange}
               disabled={uploading}
             />
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              onClick={() => inputRef.current?.click()}
-              disabled={uploading}
-            >
-              Choose file
-            </Button>
+            {!selectedFile && (
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={() => inputRef.current?.click()}
+                disabled={uploading}
+              >
+                Choose file
+              </Button>
+            )}
           </div>
 
           {uploading && progress !== null && (
             <div className="space-y-1.5" aria-live="polite">
-              <div className="text-muted-foreground flex justify-between font-mono text-xs">
-                <span>Encrypting &amp; uploading</span>
-                <span>{progress}%</span>
+              <div className="text-ink-muted flex justify-between text-xs">
+                <span>
+                  {progress < 100 ? 'Uploading' : 'Encrypting and saving'}
+                </span>
+                <span className="font-mono">{progress}%</span>
               </div>
               <div
                 role="progressbar"
@@ -240,10 +273,10 @@ export function UploadDialog({
                 aria-valuemin={0}
                 aria-valuemax={100}
                 aria-valuenow={progress}
-                className="bg-secondary h-1.5 w-full overflow-hidden rounded-full"
+                className="bg-line h-1.5 w-full overflow-hidden rounded-full"
               >
                 <div
-                  className="bg-primary h-full transition-all"
+                  className="bg-ink h-full transition-[width] duration-(--duration-base)"
                   style={{ width: `${progress}%` }}
                 />
               </div>
@@ -251,7 +284,7 @@ export function UploadDialog({
           )}
         </div>
 
-        <DialogFooter>
+        <DialogFooter className="gap-2">
           <Button
             type="button"
             variant="outline"
@@ -266,10 +299,7 @@ export function UploadDialog({
             disabled={!selectedFile || uploading}
           >
             {uploading && (
-              <Loader2
-                className="mr-2 size-4 animate-spin"
-                aria-hidden="true"
-              />
+              <Loader2 className="size-4 animate-spin" aria-hidden="true" />
             )}
             Upload
           </Button>

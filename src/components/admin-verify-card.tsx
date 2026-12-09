@@ -2,17 +2,11 @@
 
 import { useState } from 'react';
 import Link from 'next/link';
-import { CheckCircle2, Loader2, RefreshCw, XCircle } from 'lucide-react';
+import { Loader2, RefreshCw, ShieldAlert, ShieldCheck } from 'lucide-react';
 import { toast } from 'sonner';
-import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from '@/components/ui/card';
+import { CopyButton } from '@/components/ds/copy-button';
+import { cn } from '@/lib/utils';
 
 export type ChainVerificationState = {
   valid: boolean;
@@ -59,97 +53,120 @@ export function AdminVerifyCard({
   }
 
   return (
-    <Card className="border-border shadow-none">
-      <CardHeader className="flex flex-row flex-wrap items-start justify-between gap-4">
-        <div className="space-y-1">
-          <CardTitle className="text-base font-semibold">
-            Audit chain integrity
-          </CardTitle>
-          <CardDescription>
-            Walks every row in <span className="font-mono">audit_log</span> and
-            compares each SHA-256 link against{' '}
-            <span className="font-mono">audit_chain_head</span>.
-          </CardDescription>
-        </div>
-        <Button
-          type="button"
-          onClick={handleVerify}
-          disabled={verifying}
-          size="sm"
-          className="gap-2"
+    <div className="space-y-6">
+      {error && (
+        <div
+          role="alert"
+          className="border-danger/30 bg-danger/8 text-danger rounded-md border px-3 py-2 text-sm"
         >
-          {verifying ? (
-            <Loader2 className="size-4 animate-spin" aria-hidden="true" />
-          ) : (
-            <RefreshCw className="size-4" aria-hidden="true" />
-          )}
-          Verify integrity
-        </Button>
-      </CardHeader>
-      <CardContent className="space-y-4">
-        {error && (
-          <div
-            role="alert"
-            className="border-destructive/40 bg-destructive/10 text-destructive rounded-md border px-3 py-2 text-xs"
-          >
-            {error}
-          </div>
-        )}
-
-        <div className="border-border bg-muted/40 space-y-3 rounded-md border p-4">
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <div className="flex items-center gap-2.5">
-              {result.valid ? (
-                <CheckCircle2
-                  className="text-primary size-5 shrink-0"
-                  aria-hidden="true"
-                />
-              ) : (
-                <XCircle
-                  className="text-destructive size-5 shrink-0"
-                  aria-hidden="true"
-                />
-              )}
-              <span className="text-sm font-semibold">
-                {result.valid ? 'Valid' : 'Chain tampered or incomplete'}
-              </span>
-              <Badge
-                variant={result.valid ? 'outline' : 'destructive'}
-                className={
-                  result.valid
-                    ? 'border-teal-600/30 bg-teal-500/10 text-teal-700 dark:border-teal-400/40 dark:text-teal-300'
-                    : undefined
-                }
-              >
-                {result.checked} {result.checked === 1 ? 'entry' : 'entries'}
-              </Badge>
-            </div>
-
-            {!result.valid && result.firstInvalidSeq !== null && (
-              <span className="text-destructive font-mono text-xs font-medium">
-                First invalid seq: #{result.firstInvalidSeq}
-              </span>
-            )}
-          </div>
-
-          <div className="space-y-1">
-            <p className="text-muted-foreground text-xs">Head SHA-256 hash</p>
-            <p className="text-foreground bg-background border-border rounded border px-2.5 py-1.5 font-mono text-xs break-all">
-              {result.headHash}
-            </p>
-          </div>
+          {error}
         </div>
+      )}
 
-        <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
-          <p className="text-muted-foreground text-xs">
-            Record the head hash externally so even DB-owner history rewrites
-            are detectable.
-          </p>
-          <Button asChild variant="outline" size="sm">
-            <Link href="/audit">View all audit events</Link>
+      {/* Status is carried by icon + words, never colour alone. */}
+      <section
+        aria-labelledby="chain-status"
+        className={cn(
+          'bg-surface rounded-lg border p-6 sm:p-8',
+          result.valid ? 'border-line' : 'border-danger/40',
+        )}
+      >
+        <div className="flex flex-col gap-6 sm:flex-row sm:items-start sm:justify-between">
+          <div className="flex items-start gap-4">
+            <span
+              className={cn(
+                'flex size-12 shrink-0 items-center justify-center rounded-full border',
+                result.valid
+                  ? 'border-success/30 bg-success/10 text-success'
+                  : 'border-danger/30 bg-danger/10 text-danger',
+              )}
+            >
+              {result.valid ? (
+                <ShieldCheck className="size-6" aria-hidden="true" />
+              ) : (
+                <ShieldAlert className="size-6" aria-hidden="true" />
+              )}
+            </span>
+            <div className="space-y-1" aria-live="polite">
+              <h2
+                id="chain-status"
+                className="text-ink text-lg font-semibold tracking-[-0.01em]"
+              >
+                {result.valid
+                  ? 'Audit chain is intact'
+                  : 'Chain tampered or incomplete'}
+              </h2>
+              <p className="text-ink-muted text-sm">
+                {result.valid
+                  ? `All ${result.checked} ${result.checked === 1 ? 'entry links' : 'entries link'} to the one before.`
+                  : result.firstInvalidSeq !== null
+                    ? `The first broken link is entry #${result.firstInvalidSeq}.`
+                    : 'The stored head does not match the last entry.'}
+              </p>
+            </div>
+          </div>
+          <Button
+            type="button"
+            onClick={handleVerify}
+            disabled={verifying}
+            className="shrink-0"
+          >
+            {verifying ? (
+              <Loader2 className="size-4 animate-spin" aria-hidden="true" />
+            ) : (
+              <RefreshCw className="size-4" aria-hidden="true" />
+            )}
+            Verify integrity
           </Button>
         </div>
-      </CardContent>
-    </Card>
+
+        <dl className="border-line mt-6 grid gap-4 border-t pt-6 sm:grid-cols-[10rem_minmax(0,1fr)]">
+          <div>
+            <dt className="text-ink-muted text-xs">Entries checked</dt>
+            <dd className="text-ink mt-1 font-mono text-2xl font-semibold">
+              {result.checked}
+            </dd>
+          </div>
+          <div className="min-w-0">
+            <div className="flex items-center justify-between gap-2">
+              <dt className="text-ink-muted text-xs">Head SHA-256 hash</dt>
+              <CopyButton value={result.headHash} label="Copy hash" />
+            </div>
+            <dd className="border-line bg-surface-2 text-ink mt-1 rounded-md border px-3 py-2 font-mono text-xs break-all">
+              {result.headHash}
+            </dd>
+          </div>
+        </dl>
+      </section>
+
+      <section className="border-line bg-surface rounded-lg border p-6">
+        <h2 className="text-ink text-sm font-medium">How verification works</h2>
+        <ol className="text-ink-muted mt-3 list-decimal space-y-1.5 pl-5 text-sm">
+          <li>
+            Each entry in <code className="font-mono text-xs">audit_log</code>{' '}
+            stores the SHA-256 of its own content plus the previous
+            entry&rsquo;s hash.
+          </li>
+          <li>
+            Verification walks every entry in order and recomputes each hash.
+          </li>
+          <li>
+            The last hash must match{' '}
+            <code className="font-mono text-xs">audit_chain_head</code>.
+          </li>
+        </ol>
+        <div className="border-line mt-5 flex flex-col gap-3 border-t pt-5 sm:flex-row sm:items-center sm:justify-between">
+          <p className="text-ink-muted text-xs">
+            Record the head hash somewhere else, so even a rewrite by the
+            database owner would be detectable.
+          </p>
+          <Button asChild variant="outline" size="sm">
+            <Link href="/audit" prefetch={false}>
+              View all audit events
+            </Link>
+          </Button>
+        </div>
+      </section>
+    </div>
   );
 }

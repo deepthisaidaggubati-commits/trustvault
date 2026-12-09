@@ -3,6 +3,7 @@ import { redirect } from 'next/navigation';
 import { DocumentTable } from '@/components/document-table';
 import { Skeleton } from '@/components/ui/skeleton';
 import { UploadDialog } from '@/components/upload-dialog';
+import { PageHeader } from '@/components/ds/page-header';
 import { listOwned } from '@/server/services/documents';
 import { getCurrentUser } from '@/server/services/users';
 
@@ -15,20 +16,37 @@ async function OwnedDocumentsSection() {
   }
 
   const docs = await listOwned(user);
-  return <DocumentTable documents={docs} />;
+  return (
+    <DocumentTable
+      documents={docs.map((d) => ({
+        id: d.id,
+        filename: d.filename,
+        mimeType: d.mimeType,
+        sizeBytes: d.sizeBytes,
+        createdAt: d.createdAt,
+        shareCount: d.shareCount,
+      }))}
+    />
+  );
 }
 
 function DocumentsTableSkeleton() {
   return (
     <div
-      className="border-border space-y-3 rounded-md border p-4"
+      className="border-line bg-surface space-y-1 rounded-lg border p-2"
       aria-busy="true"
       aria-label="Loading documents"
     >
-      <Skeleton className="h-8 w-full" />
-      <Skeleton className="h-10 w-full" />
-      <Skeleton className="h-10 w-full" />
-      <Skeleton className="h-10 w-full" />
+      {Array.from({ length: 5 }, (_, i) => (
+        <div key={i} className="flex items-center gap-3 p-2">
+          <Skeleton className="size-8 shrink-0" />
+          <div className="flex-1 space-y-1.5">
+            <Skeleton className="h-3.5 w-2/5" />
+            <Skeleton className="h-3 w-1/5" />
+          </div>
+          <Skeleton className="hidden h-6 w-20 rounded-full sm:block" />
+        </div>
+      ))}
     </div>
   );
 }
@@ -40,24 +58,18 @@ export default async function DocumentsPage() {
   }
 
   return (
-    <div className="space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-4">
-        <div className="space-y-1">
-          <h1 className="text-2xl font-semibold tracking-tight">
-            My Documents
-          </h1>
-          <p className="text-muted-foreground text-sm">
-            Only you can see this until you share it.
-          </p>
-        </div>
-        <UploadDialog />
-      </div>
+    <>
+      <PageHeader
+        title="My documents"
+        description="Only you can see these until you share them."
+        actions={<UploadDialog />}
+      />
 
       {/* Use Suspense here instead of documents/loading.tsx so /documents/[id]
           still sends a true HTTP 404 before streaming when notFound() runs. */}
       <Suspense fallback={<DocumentsTableSkeleton />}>
         <OwnedDocumentsSection />
       </Suspense>
-    </div>
+    </>
   );
 }

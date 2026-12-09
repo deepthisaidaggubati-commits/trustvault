@@ -1,7 +1,9 @@
 import Link from 'next/link';
 import { headers } from 'next/headers';
 import { redirect } from 'next/navigation';
+import { ShieldX } from 'lucide-react';
 import { AdminVerifyCard } from '@/components/admin-verify-card';
+import { PageHeader } from '@/components/ds/page-header';
 import { Button } from '@/components/ui/button';
 import { requestMetaFromHeaders } from '@/server/security/request-meta';
 import { verifyChain } from '@/server/services/audit';
@@ -21,33 +23,35 @@ export default async function AdminPage() {
 
   if (verification.kind === 'forbidden') {
     return (
-      <div className="space-y-4 py-12">
-        <p className="text-destructive font-mono text-xs font-medium uppercase">
-          403
-        </p>
-        <h1 className="text-2xl font-semibold tracking-tight">Access denied</h1>
-        <p className="text-muted-foreground text-sm">
-          Administrator privileges are required to access audit chain
-          verification.
-        </p>
+      <div className="border-line bg-surface flex flex-col items-start gap-4 rounded-lg border p-6 sm:p-8">
+        <span className="border-danger/30 bg-danger/10 text-danger flex size-10 items-center justify-center rounded-full border">
+          <ShieldX className="size-5" aria-hidden="true" />
+        </span>
+        <div className="space-y-1.5">
+          <p className="text-ink-muted font-mono text-xs">403</p>
+          <h1 className="text-ink text-xl font-semibold tracking-[-0.02em]">
+            Access denied
+          </h1>
+          <p className="text-ink-muted text-sm">
+            Administrator privileges are required to access audit chain
+            verification.
+          </p>
+        </div>
         <Button asChild variant="outline">
-          <Link href="/documents">Back to documents</Link>
+          <Link href="/documents" prefetch={false}>
+            Back to documents
+          </Link>
         </Button>
       </div>
     );
   }
 
   return (
-    <div className="space-y-6">
-      <div className="space-y-1">
-        <h1 className="text-2xl font-semibold tracking-tight">
-          Admin Security Console
-        </h1>
-        <p className="text-muted-foreground text-sm">
-          Inspect cryptographic integrity of the append-only audit log. Admins
-          cannot view or download document contents unless explicitly shared.
-        </p>
-      </div>
+    <>
+      <PageHeader
+        title="Admin"
+        description="Check that the append-only audit log has not been altered. Admins cannot view or download document contents unless a document is shared with them."
+      />
 
       <AdminVerifyCard
         initialResult={{
@@ -58,9 +62,9 @@ export default async function AdminPage() {
         }}
       />
 
-      <p className="text-muted-foreground text-xs">
+      <p className="text-ink-muted mt-6 text-xs">
         Append-only. Entries cannot be edited or deleted.
       </p>
-    </div>
+    </>
   );
 }

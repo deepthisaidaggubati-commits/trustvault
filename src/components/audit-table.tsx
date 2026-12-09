@@ -2,9 +2,26 @@
 
 import { useState, useSyncExternalStore } from 'react';
 import Link from 'next/link';
-import { Loader2 } from 'lucide-react';
+import {
+  Download,
+  Eye,
+  KeyRound,
+  Loader2,
+  Lock,
+  LogIn,
+  LogOut,
+  Pencil,
+  ScrollText,
+  ShieldAlert,
+  ShieldCheck,
+  Trash2,
+  Upload,
+  UserCheck,
+  UserPlus,
+  UserX,
+  type LucideIcon,
+} from 'lucide-react';
 import { toast } from 'sonner';
-import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import {
   Select,
@@ -14,20 +31,14 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from '@/components/ui/table';
-import {
   Tooltip,
   TooltipContent,
   TooltipProvider,
   TooltipTrigger,
 } from '@/components/ui/tooltip';
+import { OutcomeChip } from '@/components/ds/status-chip';
 import { AUDIT_ACTIONS } from '@/lib/validation';
+import { cn } from '@/lib/utils';
 
 export type AuditOutcomeType = 'success' | 'denied' | 'failure';
 
@@ -54,81 +65,60 @@ function formatUtcCompact(iso: string): string {
   return date.toISOString().replace('T', ' ').slice(0, 19) + ' UTC';
 }
 
-function OutcomeBadge({ outcome }: { outcome: AuditOutcomeType }) {
-  if (outcome === 'success') {
-    return (
-      <Badge
-        variant="outline"
-        className="border-teal-600/30 bg-teal-500/10 text-teal-700 dark:border-teal-400/40 dark:text-teal-300"
-      >
-        success
-      </Badge>
-    );
-  }
-  if (outcome === 'denied') {
-    return <Badge variant="destructive">denied</Badge>;
-  }
-  return <Badge variant="secondary">failure</Badge>;
-}
+// Plain-language verb for each recorded action. The raw action code is still shown next to it.
+const ACTION_INFO: Record<
+  (typeof AUDIT_ACTIONS)[number],
+  { verb: string; icon: LucideIcon }
+> = {
+  'user.signup': { verb: 'created an account', icon: UserPlus },
+  'user.login': { verb: 'logged in', icon: LogIn },
+  'user.login_failed': { verb: 'failed to log in', icon: KeyRound },
+  'user.logout': { verb: 'logged out', icon: LogOut },
+  'document.upload': { verb: 'uploaded', icon: Upload },
+  'document.view': { verb: 'viewed', icon: Eye },
+  'document.download': { verb: 'downloaded', icon: Download },
+  'document.delete': { verb: 'deleted', icon: Trash2 },
+  'share.grant': { verb: 'shared', icon: UserCheck },
+  'share.update': { verb: 'changed access to', icon: Pencil },
+  'share.revoke': { verb: 'revoked access to', icon: UserX },
+  'access.denied': { verb: 'was denied access to', icon: ShieldAlert },
+  'user.role_change': { verb: 'changed the role of', icon: ShieldCheck },
+};
 
-function ActorLabel({ entry }: { entry: SerializedAuditEntry }) {
-  if (entry.actorEmail) {
-    return (
-      <span className="text-foreground font-mono text-xs break-all">
-        {entry.actorEmail}
-      </span>
-    );
-  }
+function actorText(entry: SerializedAuditEntry): string {
+  if (entry.actorEmail) return entry.actorEmail;
   const emailDetail = entry.details?.email;
   if (typeof emailDetail === 'string' && emailDetail.length > 0) {
-    return (
-      <span className="text-muted-foreground font-mono text-xs break-all">
-        {emailDetail}
-      </span>
-    );
+    return emailDetail;
   }
-  return <span className="text-muted-foreground text-xs">—</span>;
+  return 'System';
 }
 
-function DocumentCell({ entry }: { entry: SerializedAuditEntry }) {
-  if (!entry.documentId) {
-    return <span className="text-muted-foreground text-xs">—</span>;
-  }
+function DocumentRef({ entry }: { entry: SerializedAuditEntry }) {
+  if (!entry.documentId) return null;
   const label = entry.documentFilename ?? `${entry.documentId.slice(0, 8)}…`;
-  if (!entry.documentDeleted) {
+  if (entry.documentDeleted) {
     return (
-      <Link
-        href={`/documents/${entry.documentId}`}
-        prefetch={false}
-        className="text-foreground focus-visible:outline-ring font-mono text-xs underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2"
-      >
-        {label}
-      </Link>
+      <span className="text-ink-muted">
+        {label} <span className="text-xs">(deleted)</span>
+      </span>
     );
   }
   return (
-    <span className="text-muted-foreground font-mono text-xs">
-      {label} (deleted)
-    </span>
+    <Link
+      href={`/documents/${entry.documentId}`}
+      prefetch={false}
+      className="text-ink font-medium underline-offset-4 hover:underline"
+    >
+      {label}
+    </Link>
   );
 }
 
-function TargetUserCell({ entry }: { entry: SerializedAuditEntry }) {
-  if (entry.targetUserEmail) {
-    return (
-      <span className="text-foreground font-mono text-xs break-all">
-        {entry.targetUserEmail}
-      </span>
-    );
-  }
-  if (entry.targetUserId) {
-    return (
-      <span className="text-muted-foreground font-mono text-xs">
-        {entry.targetUserId.slice(0, 8)}…
-      </span>
-    );
-  }
-  return <span className="text-muted-foreground text-xs">—</span>;
+function targetText(entry: SerializedAuditEntry): string | null {
+  if (entry.targetUserEmail) return entry.targetUserEmail;
+  if (entry.targetUserId) return `${entry.targetUserId.slice(0, 8)}…`;
+  return null;
 }
 
 function TimestampCell({
@@ -140,8 +130,8 @@ function TimestampCell({
 }) {
   const localText = mounted
     ? new Intl.DateTimeFormat(undefined, {
-        dateStyle: 'short',
-        timeStyle: 'medium',
+        dateStyle: 'medium',
+        timeStyle: 'short',
       }).format(new Date(occurredAt))
     : formatUtcCompact(occurredAt);
 
@@ -150,7 +140,8 @@ function TimestampCell({
       <TooltipTrigger asChild>
         <time
           dateTime={occurredAt}
-          className="text-foreground cursor-help font-mono text-xs whitespace-nowrap"
+          tabIndex={0}
+          className="text-ink-muted cursor-help font-mono text-xs whitespace-nowrap"
         >
           {localText}
         </time>
@@ -159,6 +150,82 @@ function TimestampCell({
         <span className="font-mono text-xs">{occurredAt}</span>
       </TooltipContent>
     </Tooltip>
+  );
+}
+
+function AuditRow({
+  entry,
+  mounted,
+  hideDocument,
+}: {
+  entry: SerializedAuditEntry;
+  mounted: boolean;
+  hideDocument: boolean;
+}) {
+  const info = ACTION_INFO[entry.action];
+  const Icon = info?.icon ?? ScrollText;
+  const target = targetText(entry);
+  const failed = entry.outcome !== 'success';
+  const preposition =
+    entry.action === 'share.grant'
+      ? 'with'
+      : entry.action.startsWith('share.')
+        ? 'for'
+        : '';
+
+  return (
+    <li className="border-line relative flex gap-3 border-b px-4 py-3.5 last:border-b-0">
+      <span
+        className={cn(
+          'flex size-8 shrink-0 items-center justify-center rounded-full border',
+          failed
+            ? 'border-danger/30 bg-danger/10 text-danger'
+            : 'border-line bg-surface-2 text-ink-muted',
+        )}
+        aria-hidden="true"
+      >
+        <Icon className="size-4" />
+      </span>
+      <div className="min-w-0 flex-1 space-y-1.5">
+        <p className="text-ink text-sm leading-snug break-words">
+          <span className="font-medium">{actorText(entry)}</span>{' '}
+          <span className="text-ink-muted">{info?.verb ?? entry.action}</span>{' '}
+          {!hideDocument && <DocumentRef entry={entry} />}
+          {hideDocument && entry.documentId && (
+            <span className="text-ink-muted">this document</span>
+          )}
+          {target && (
+            <>
+              {' '}
+              <span className="text-ink-muted">{preposition}</span>{' '}
+              <span className="font-medium break-all">{target}</span>
+            </>
+          )}
+        </p>
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
+          <code className="border-line bg-surface-2 text-ink rounded-sm border px-1.5 py-0.5 font-mono text-[11px]">
+            {entry.action}
+          </code>
+          <OutcomeChip outcome={entry.outcome} />
+          <TimestampCell occurredAt={entry.occurredAt} mounted={mounted} />
+        </div>
+        <details className="group text-xs">
+          <summary className="text-ink-muted hover:text-ink w-fit cursor-pointer list-none select-none">
+            <span className="underline-offset-4 group-open:underline">
+              Details
+            </span>
+          </summary>
+          <dl className="text-ink-muted mt-2 grid grid-cols-[auto_minmax(0,1fr)] gap-x-4 gap-y-1 font-mono text-[11px]">
+            <dt>Entry</dt>
+            <dd className="text-ink">#{entry.seq}</dd>
+            <dt>IP</dt>
+            <dd className="text-ink break-all">{entry.ip ?? '—'}</dd>
+            <dt>Agent</dt>
+            <dd className="text-ink break-all">{entry.userAgent ?? '—'}</dd>
+          </dl>
+        </details>
+      </div>
+    </li>
   );
 }
 
@@ -263,9 +330,9 @@ export function AuditTable({
           <div className="flex items-center gap-2">
             <label
               htmlFor="audit-action-filter"
-              className="text-muted-foreground text-xs font-medium"
+              className="text-ink-muted text-xs font-medium"
             >
-              Filter action
+              Action
             </label>
             <Select
               value={actionFilter}
@@ -275,27 +342,27 @@ export function AuditTable({
               <SelectTrigger
                 id="audit-action-filter"
                 aria-label="Filter by action"
-                className="h-8 w-[200px] text-xs"
+                className="w-[210px]"
               >
                 <SelectValue placeholder="All actions" />
               </SelectTrigger>
               <SelectContent>
                 <SelectItem value="all">All actions</SelectItem>
                 {AUDIT_ACTIONS.map((action) => (
-                  <SelectItem key={action} value={action} className="font-mono">
-                    {action}
+                  <SelectItem key={action} value={action}>
+                    <span className="font-mono text-xs">{action}</span>
                   </SelectItem>
                 ))}
               </SelectContent>
             </Select>
             {loadingFilter && (
               <Loader2
-                className="text-muted-foreground size-4 animate-spin"
+                className="text-ink-muted size-4 animate-spin"
                 aria-hidden="true"
               />
             )}
           </div>
-          <p className="text-muted-foreground font-mono text-xs">
+          <p className="text-ink-muted font-mono text-xs" aria-live="polite">
             Showing {entries.length}{' '}
             {entries.length === 1 ? 'entry' : 'entries'}
           </p>
@@ -304,135 +371,40 @@ export function AuditTable({
         {error && (
           <div
             role="alert"
-            className="border-destructive/40 bg-destructive/10 text-destructive rounded-md border px-3 py-2 text-xs"
+            className="border-danger/30 bg-danger/8 text-danger rounded-md border px-3 py-2 text-xs"
           >
             {error}
           </div>
         )}
 
         {entries.length === 0 ? (
-          <div className="border-border bg-card rounded-md border px-4 py-10 text-center">
-            <p className="text-muted-foreground text-sm">
+          <div className="border-line bg-surface rounded-lg border px-4 py-10 text-center">
+            <p className="text-ink-muted text-sm">
               No audit events match the current filter.
             </p>
           </div>
         ) : (
-          <>
-            {/* Desktop dense table */}
-            <div className="border-border bg-card hidden overflow-x-auto rounded-md border md:block">
-              <Table>
-                <TableHeader>
-                  <TableRow>
-                    <TableHead className="w-[175px]">Time</TableHead>
-                    <TableHead>Actor</TableHead>
-                    <TableHead>Action</TableHead>
-                    {!hideDocumentColumn && <TableHead>Document</TableHead>}
-                    <TableHead>Target user</TableHead>
-                    <TableHead>Outcome</TableHead>
-                    <TableHead>IP</TableHead>
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {entries.map((entry) => (
-                    <TableRow key={entry.seq}>
-                      <TableCell>
-                        <TimestampCell
-                          occurredAt={entry.occurredAt}
-                          mounted={mounted}
-                        />
-                      </TableCell>
-                      <TableCell className="max-w-[190px] truncate">
-                        <ActorLabel entry={entry} />
-                      </TableCell>
-                      <TableCell>
-                        <Badge
-                          variant="secondary"
-                          className="font-mono text-[11px] font-normal"
-                        >
-                          {entry.action}
-                        </Badge>
-                      </TableCell>
-                      {!hideDocumentColumn && (
-                        <TableCell className="max-w-[180px] truncate">
-                          <DocumentCell entry={entry} />
-                        </TableCell>
-                      )}
-                      <TableCell className="max-w-[170px] truncate">
-                        <TargetUserCell entry={entry} />
-                      </TableCell>
-                      <TableCell>
-                        <OutcomeBadge outcome={entry.outcome} />
-                      </TableCell>
-                      <TableCell className="text-muted-foreground font-mono text-xs whitespace-nowrap">
-                        {entry.ip ?? '—'}
-                      </TableCell>
-                    </TableRow>
-                  ))}
-                </TableBody>
-              </Table>
-            </div>
-
-            {/* Mobile stacked rows (360px safe) */}
-            <div className="space-y-3 md:hidden">
-              {entries.map((entry) => (
-                <div
-                  key={entry.seq}
-                  className="border-border bg-card space-y-2 rounded-md border p-3.5"
-                >
-                  <div className="flex flex-wrap items-center justify-between gap-2">
-                    <Badge
-                      variant="secondary"
-                      className="font-mono text-[11px] font-normal"
-                    >
-                      {entry.action}
-                    </Badge>
-                    <OutcomeBadge outcome={entry.outcome} />
-                  </div>
-                  <div className="space-y-1 text-xs">
-                    <div className="flex items-center justify-between gap-2">
-                      <span className="text-muted-foreground">Time</span>
-                      <TimestampCell
-                        occurredAt={entry.occurredAt}
-                        mounted={mounted}
-                      />
-                    </div>
-                    <div className="flex items-start justify-between gap-2">
-                      <span className="text-muted-foreground shrink-0">
-                        Actor
-                      </span>
-                      <ActorLabel entry={entry} />
-                    </div>
-                    {!hideDocumentColumn && entry.documentId && (
-                      <div className="flex items-start justify-between gap-2">
-                        <span className="text-muted-foreground shrink-0">
-                          Document
-                        </span>
-                        <DocumentCell entry={entry} />
-                      </div>
-                    )}
-                    {entry.targetUserId && (
-                      <div className="flex items-start justify-between gap-2">
-                        <span className="text-muted-foreground shrink-0">
-                          Target
-                        </span>
-                        <TargetUserCell entry={entry} />
-                      </div>
-                    )}
-                    <div className="flex items-center justify-between gap-2">
-                      <span className="text-muted-foreground">IP</span>
-                      <span className="text-muted-foreground font-mono text-xs">
-                        {entry.ip ?? '—'}
-                      </span>
-                    </div>
-                  </div>
-                </div>
-              ))}
-            </div>
-          </>
+          <ol
+            className={cn(
+              'border-line bg-surface overflow-hidden rounded-lg border transition-opacity',
+              loadingFilter && 'opacity-60',
+            )}
+            aria-busy={loadingFilter}
+          >
+            {entries.map((entry) => (
+              <AuditRow
+                key={entry.seq}
+                entry={entry}
+                mounted={mounted}
+                hideDocument={hideDocumentColumn}
+              />
+            ))}
+          </ol>
         )}
 
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <p className="text-muted-foreground text-xs">
+          <p className="text-ink-muted flex items-center gap-1.5 text-xs">
+            <Lock className="size-3.5" aria-hidden="true" />
             Append-only. Entries cannot be edited or deleted.
           </p>
           {nextCursor !== null && (
@@ -444,10 +416,7 @@ export function AuditTable({
               disabled={loadingMore}
             >
               {loadingMore && (
-                <Loader2
-                  className="mr-2 size-3.5 animate-spin"
-                  aria-hidden="true"
-                />
+                <Loader2 className="size-3.5 animate-spin" aria-hidden="true" />
               )}
               Load more
             </Button>

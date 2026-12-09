@@ -2,7 +2,7 @@
 
 import { useState, type FormEvent } from 'react';
 import { useRouter } from 'next/navigation';
-import { Loader2, UserPlus, UserX } from 'lucide-react';
+import { Download, Eye, Loader2, Lock, UserPlus, UserX } from 'lucide-react';
 import { toast } from 'sonner';
 import {
   AlertDialog,
@@ -16,13 +16,6 @@ import {
   AlertDialogTrigger,
 } from '@/components/ui/alert-dialog';
 import { Button } from '@/components/ui/button';
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import {
@@ -32,7 +25,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
-import { Separator } from '@/components/ui/separator';
+import { SegmentedControl } from '@/components/ds/segmented-control';
 
 export type ShareListItem = {
   granteeId: string;
@@ -172,155 +165,169 @@ export function SharePanel({
   }
 
   return (
-    <Card className="border-border shadow-none">
-      <CardHeader className="pb-3">
-        <CardTitle className="text-base font-semibold">Sharing</CardTitle>
-        <CardDescription>Revoking takes effect immediately.</CardDescription>
-      </CardHeader>
-      <CardContent className="space-y-4">
-        <form onSubmit={handleShareSubmit} className="space-y-3" noValidate>
-          {error && (
-            <div
-              id="share-error"
-              role="alert"
-              className="border-destructive/40 bg-destructive/10 text-destructive rounded-md border px-3 py-2 text-xs"
-            >
-              {error}
-            </div>
-          )}
-
-          <div className="space-y-1.5">
-            <Label htmlFor="share-email">User email</Label>
-            <Input
-              id="share-email"
-              type="email"
-              placeholder="colleague@company.com"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              disabled={submitting}
-              maxLength={254}
-              aria-invalid={Boolean(error)}
-              aria-describedby={error ? 'share-error' : undefined}
-            />
+    <div className="space-y-6">
+      <form onSubmit={handleShareSubmit} className="space-y-3" noValidate>
+        {error && (
+          <div
+            id="share-error"
+            role="alert"
+            className="border-danger/30 bg-danger/8 text-danger rounded-md border px-3 py-2 text-sm"
+          >
+            {error}
           </div>
-
-          <div className="flex gap-2">
-            <Select
-              value={permission}
-              onValueChange={(v) => setPermission(v as 'view' | 'download')}
-              disabled={submitting}
-            >
-              <SelectTrigger aria-label="Share permission" className="flex-1">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="view">View</SelectItem>
-                <SelectItem value="download">Download</SelectItem>
-              </SelectContent>
-            </Select>
-
-            <Button
-              type="submit"
-              size="sm"
-              className="gap-1.5"
-              disabled={submitting}
-            >
-              {submitting ? (
-                <Loader2 className="size-4 animate-spin" aria-hidden="true" />
-              ) : (
-                <UserPlus className="size-4" aria-hidden="true" />
-              )}
-              Share
-            </Button>
-          </div>
-        </form>
-
-        <Separator />
+        )}
 
         <div className="space-y-2">
-          <p className="text-muted-foreground text-xs font-medium">
-            Active recipients
+          <Label htmlFor="share-email">User email</Label>
+          <Input
+            id="share-email"
+            type="email"
+            inputMode="email"
+            autoCapitalize="none"
+            spellCheck={false}
+            placeholder="colleague@company.com"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            disabled={submitting}
+            maxLength={254}
+            aria-invalid={Boolean(error)}
+            aria-describedby={error ? 'share-error' : 'share-hint'}
+          />
+          <p id="share-hint" className="text-ink-muted text-xs">
+            They need a TrustVault account with this exact email.
           </p>
-          {shares.length === 0 ? (
-            <p className="text-muted-foreground text-xs">
-              Private — not shared with anyone.
-            </p>
+        </div>
+
+        <div className="space-y-2">
+          <span className="text-ink text-sm font-medium" id="share-perm-label">
+            Permission
+          </span>
+          <SegmentedControl
+            ariaLabel="Share permission"
+            value={permission}
+            onValueChange={setPermission}
+            disabled={submitting}
+            options={[
+              { value: 'view', label: 'View', icon: Eye },
+              { value: 'download', label: 'View & download', icon: Download },
+            ]}
+          />
+        </div>
+
+        <Button type="submit" className="w-full" disabled={submitting}>
+          {submitting ? (
+            <Loader2 className="size-4 animate-spin" aria-hidden="true" />
           ) : (
-            <ul className="space-y-2.5">
-              {shares.map((item) => {
-                const isBusy = busyId === item.granteeId;
-                return (
-                  <li
-                    key={item.granteeId}
-                    className="border-border flex flex-col gap-2 rounded-md border p-2.5"
-                  >
-                    <span className="text-foreground truncate font-mono text-xs">
+            <UserPlus className="size-4" aria-hidden="true" />
+          )}
+          Share
+        </Button>
+      </form>
+
+      <section aria-labelledby="recipients-heading" className="space-y-3">
+        <div className="flex items-baseline justify-between">
+          <h3 id="recipients-heading" className="text-ink text-sm font-medium">
+            People with access
+          </h3>
+          <span className="text-ink-muted text-xs">
+            Revoking takes effect immediately.
+          </span>
+        </div>
+        {shares.length === 0 ? (
+          <div className="border-line text-ink-muted flex items-center gap-2 rounded-md border border-dashed px-3 py-3 text-sm">
+            <Lock className="size-4 shrink-0" aria-hidden="true" />
+            <span>Private — not shared with anyone.</span>
+          </div>
+        ) : (
+          <ul className="border-line divide-line divide-y rounded-md border">
+            {shares.map((item) => {
+              const isBusy = busyId === item.granteeId;
+              return (
+                <li key={item.granteeId} className="space-y-2.5 p-3">
+                  <div className="flex min-w-0 items-center gap-2.5">
+                    <span
+                      className="bg-surface-2 border-line text-ink flex size-7 shrink-0 items-center justify-center rounded-full border text-xs font-semibold"
+                      aria-hidden="true"
+                    >
+                      {item.email.slice(0, 1).toUpperCase()}
+                    </span>
+                    <span className="text-ink min-w-0 truncate text-sm">
                       {item.email}
                     </span>
-                    <div className="flex items-center gap-2">
-                      <Select
-                        value={item.permission}
-                        onValueChange={(v) =>
-                          void handlePermissionChange(
-                            item,
-                            v as 'view' | 'download',
-                          )
-                        }
-                        disabled={isBusy}
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <Select
+                      value={item.permission}
+                      onValueChange={(v) =>
+                        void handlePermissionChange(
+                          item,
+                          v as 'view' | 'download',
+                        )
+                      }
+                      disabled={isBusy}
+                    >
+                      <SelectTrigger
+                        size="sm"
+                        aria-label={`Permission for ${item.email}`}
+                        className="flex-1"
                       >
-                        <SelectTrigger
-                          aria-label={`Permission for ${item.email}`}
-                          className="h-8 flex-1 text-xs"
-                        >
-                          <SelectValue />
-                        </SelectTrigger>
-                        <SelectContent>
-                          <SelectItem value="view">View</SelectItem>
-                          <SelectItem value="download">Download</SelectItem>
-                        </SelectContent>
-                      </Select>
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="view">View only</SelectItem>
+                        <SelectItem value="download">
+                          View &amp; download
+                        </SelectItem>
+                      </SelectContent>
+                    </Select>
 
-                      <AlertDialog>
-                        <AlertDialogTrigger asChild>
-                          <Button
-                            variant="outline"
-                            size="sm"
-                            className="text-destructive hover:text-destructive h-8 gap-1"
-                            disabled={isBusy}
-                          >
+                    <AlertDialog>
+                      <AlertDialogTrigger asChild>
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          className="text-danger hover:text-danger"
+                          disabled={isBusy}
+                        >
+                          {isBusy ? (
+                            <Loader2
+                              className="size-3.5 animate-spin"
+                              aria-hidden="true"
+                            />
+                          ) : (
                             <UserX className="size-3.5" aria-hidden="true" />
+                          )}
+                          Revoke
+                        </Button>
+                      </AlertDialogTrigger>
+                      <AlertDialogContent>
+                        <AlertDialogHeader>
+                          <AlertDialogTitle>
+                            Revoke access for {item.email}?
+                          </AlertDialogTitle>
+                          <AlertDialogDescription>
+                            Revoking takes effect immediately. Their next view
+                            or download request will be refused.
+                          </AlertDialogDescription>
+                        </AlertDialogHeader>
+                        <AlertDialogFooter>
+                          <AlertDialogCancel>Cancel</AlertDialogCancel>
+                          <AlertDialogAction
+                            onClick={() => void handleRevoke(item)}
+                            className="bg-danger text-destructive-foreground hover:bg-danger/90"
+                          >
                             Revoke
-                          </Button>
-                        </AlertDialogTrigger>
-                        <AlertDialogContent>
-                          <AlertDialogHeader>
-                            <AlertDialogTitle>
-                              Revoke access for {item.email}?
-                            </AlertDialogTitle>
-                            <AlertDialogDescription>
-                              Revoking takes effect immediately. Their next view
-                              or download request will be refused.
-                            </AlertDialogDescription>
-                          </AlertDialogHeader>
-                          <AlertDialogFooter>
-                            <AlertDialogCancel>Cancel</AlertDialogCancel>
-                            <AlertDialogAction
-                              onClick={() => void handleRevoke(item)}
-                              className="bg-red-600 text-white hover:bg-red-700 focus-visible:ring-red-600/40"
-                            >
-                              Revoke
-                            </AlertDialogAction>
-                          </AlertDialogFooter>
-                        </AlertDialogContent>
-                      </AlertDialog>
-                    </div>
-                  </li>
-                );
-              })}
-            </ul>
-          )}
-        </div>
-      </CardContent>
-    </Card>
+                          </AlertDialogAction>
+                        </AlertDialogFooter>
+                      </AlertDialogContent>
+                    </AlertDialog>
+                  </div>
+                </li>
+              );
+            })}
+          </ul>
+        )}
+      </section>
+    </div>
   );
 }

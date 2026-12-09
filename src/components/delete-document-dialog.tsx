@@ -51,9 +51,8 @@ export function DeleteDocumentDialog({
     <AlertDialog>
       <AlertDialogTrigger asChild>
         <Button
-          variant="destructive"
-          size="sm"
-          className="w-full gap-2"
+          variant="outline"
+          className="text-danger hover:text-danger"
           disabled={deleting}
         >
           <Trash2 className="size-4" aria-hidden="true" />
@@ -76,13 +75,10 @@ export function DeleteDocumentDialog({
               void handleDelete();
             }}
             disabled={deleting}
-            className="bg-red-600 text-white hover:bg-red-700 focus-visible:ring-red-600/40"
+            className="bg-danger text-destructive-foreground hover:bg-danger/90"
           >
             {deleting && (
-              <Loader2
-                className="mr-2 size-4 animate-spin"
-                aria-hidden="true"
-              />
+              <Loader2 className="size-4 animate-spin" aria-hidden="true" />
             )}
             Delete
           </AlertDialogAction>
