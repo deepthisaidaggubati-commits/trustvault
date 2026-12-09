@@ -49,7 +49,7 @@ export function SharedTable({ documents }: { documents: SharedListRow[] }) {
             <table className="w-full text-sm">
               <thead>
                 <tr className="border-line text-ink-muted border-b text-left text-xs">
-                  <th scope="col" className="px-4 py-3 font-medium">
+                  <th scope="col" className="w-1/2 px-4 py-3 font-medium">
                     Name
                   </th>
                   <th scope="col" className="px-4 py-3 font-medium">
