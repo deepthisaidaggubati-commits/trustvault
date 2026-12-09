@@ -11,23 +11,30 @@ export default function AppErrorBoundary({
   reset: () => void;
 }) {
   return (
-    <div role="alert" className="space-y-4 py-12">
-      <div className="text-destructive flex items-center gap-2">
-        <AlertTriangle className="size-4" aria-hidden="true" />
-        <span className="font-mono text-xs font-medium uppercase">Error</span>
+    <div
+      role="alert"
+      className="border-line bg-surface flex flex-col items-start gap-4 rounded-lg border p-6 sm:p-8"
+    >
+      <span className="border-danger/30 bg-danger/10 text-danger flex size-10 items-center justify-center rounded-full border">
+        <AlertTriangle className="size-5" aria-hidden="true" />
+      </span>
+      <div className="space-y-1.5">
+        <h1 className="text-ink text-xl font-semibold tracking-[-0.02em]">
+          Something went wrong
+        </h1>
+        <p className="text-ink-muted max-w-md text-sm leading-relaxed">
+          This page could not be loaded. Nothing was changed. Try again, or go
+          back to your documents.
+        </p>
       </div>
-      <h1 className="text-2xl font-semibold tracking-tight">
-        Something went wrong
-      </h1>
-      <p className="text-muted-foreground max-w-md text-sm">
-        Unable to load this page right now. Your session and data remain safe.
-      </p>
       <div className="flex flex-wrap gap-2">
-        <Button type="button" onClick={reset} size="sm">
+        <Button type="button" onClick={reset}>
           Try again
         </Button>
-        <Button asChild variant="outline" size="sm">
-          <Link href="/documents">Back to documents</Link>
+        <Button asChild variant="outline">
+          <Link href="/documents" prefetch={false}>
+            Back to documents
+          </Link>
         </Button>
       </div>
     </div>
