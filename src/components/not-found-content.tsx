@@ -6,11 +6,11 @@ import { Button } from '@/components/ui/button';
 export function NotFoundContent() {
   return (
     <div className="animate-enter flex flex-col items-center justify-center py-16 text-center sm:py-24">
-      <span className="border-line bg-surface text-ink-muted mb-6 flex size-12 items-center justify-center rounded-full border shadow-[0_0_24px_-8px_var(--brand)]">
+      <span className="border-line bg-sand text-brand mb-6 flex size-12 items-center justify-center rounded-full border">
         <FileQuestion className="size-5" aria-hidden="true" />
       </span>
       <p className="text-ink-muted font-mono text-xs">404</p>
-      <h1 className="text-ink mt-2 text-2xl font-semibold tracking-[-0.02em]">
+      <h1 className="font-display text-ink mt-2 text-3xl font-medium tracking-[-0.02em]">
         Page or document not found
       </h1>
       <p className="text-ink-muted mt-2 max-w-md text-sm leading-relaxed">

@@ -12,8 +12,8 @@ export type HeaderUser = {
 // Header for public pages (landing, 404). Signed-in navigation lives in <AppShell>.
 export function SiteHeader({ user }: { user?: HeaderUser | null }) {
   return (
-    <header className="border-line bg-canvas/80 sticky top-0 z-40 border-b backdrop-blur-md">
-      <div className="mx-auto flex h-14 w-full max-w-6xl items-center justify-between gap-4 px-4 sm:px-6">
+    <header className="border-line bg-canvas/90 sticky top-0 z-40 border-b backdrop-blur-md">
+      <div className="mx-auto flex h-16 w-full max-w-6xl items-center justify-between gap-4 px-4 sm:px-6">
         <Link
           href={user ? '/documents' : '/'}
           prefetch={false}
@@ -22,7 +22,7 @@ export function SiteHeader({ user }: { user?: HeaderUser | null }) {
         >
           <Logo />
         </Link>
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-3">
           {user ? (
             <Button asChild size="sm">
               <Link href="/documents" prefetch={false}>

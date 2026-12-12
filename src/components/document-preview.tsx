@@ -81,8 +81,8 @@ export function DocumentPreview({
 
   if (!canView) {
     return (
-      <div className="surface-card animate-enter border-line bg-surface-2/60 flex min-h-80 flex-col items-center justify-center gap-3 rounded-xl border border-dashed px-6 py-16 text-center">
-        <span className="border-line bg-surface text-ink-muted flex size-12 items-center justify-center rounded-full border shadow-[0_0_24px_-10px_rgb(0_0_0/0.8)]">
+      <div className="surface-card animate-enter border-line-strong bg-surface flex min-h-80 flex-col items-center justify-center gap-3 rounded-xl border border-dashed px-6 py-16 text-center">
+        <span className="border-line bg-sand text-ink-muted flex size-12 items-center justify-center rounded-full border">
           <Lock className="size-5" aria-hidden="true" />
         </span>
         <p className="text-ink text-sm font-medium">

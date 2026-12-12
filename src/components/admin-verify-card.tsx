@@ -76,11 +76,11 @@ export function AdminVerifyCard({
           <div className="flex items-start gap-4">
             <span
               className={cn(
-                'flex size-12 shrink-0 items-center justify-center rounded-full border transition-shadow duration-(--duration-base)',
+                'flex size-12 shrink-0 items-center justify-center rounded-full border ring-4 transition-colors duration-(--duration-base)',
                 verifying && 'animate-pulse',
                 result.valid
-                  ? 'border-success/35 bg-success/12 text-success shadow-[0_0_26px_-8px_var(--success)]'
-                  : 'border-danger/35 bg-danger/12 text-danger shadow-[0_0_26px_-8px_var(--danger)]',
+                  ? 'border-success/30 bg-success/10 text-success ring-success/8'
+                  : 'border-danger/30 bg-danger/10 text-danger ring-danger/8',
               )}
             >
               {result.valid ? (

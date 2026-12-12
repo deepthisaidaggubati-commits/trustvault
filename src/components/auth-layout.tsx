@@ -39,16 +39,16 @@ export function AuthLayout({ children }: { children: ReactNode }) {
           HttpOnly cookie · SameSite=Lax · Origin CSRF
         </p>
       </div>
-      <aside className="border-line bg-surface relative hidden flex-col justify-between overflow-hidden border-l p-12 lg:flex">
-        <div className="bg-aurora" aria-hidden="true" />
-        <div className="bg-dot-grid absolute inset-0" aria-hidden="true" />
+      <aside className="border-line bg-sand relative hidden flex-col justify-between overflow-hidden border-l p-12 lg:flex">
         <div className="relative mx-auto w-full max-w-md pt-6">
           <VaultArt className="animate-float w-full" />
         </div>
         <div className="relative max-w-md space-y-5">
-          <p className="text-ink text-xl font-semibold tracking-[-0.02em]">
+          <p className="font-display text-ink text-2xl font-medium tracking-[-0.02em]">
             Confidential documents, shared with{' '}
-            <span className="text-gradient">exactly the people you name.</span>
+            <span className="text-brand italic">
+              exactly the people you name.
+            </span>
           </p>
           <ul className="stagger-list space-y-2.5">
             {FACTS.map((fact) => (

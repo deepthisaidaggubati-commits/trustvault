@@ -46,7 +46,7 @@ export default async function DocumentDetailPage({
   if (result.kind === 'forbidden') {
     return (
       <div className="surface-card animate-enter border-line bg-surface flex flex-col items-start gap-4 rounded-xl border p-6 sm:p-8">
-        <span className="border-danger/30 bg-danger/10 text-danger flex size-11 items-center justify-center rounded-full border shadow-[0_0_24px_-8px_var(--danger)]">
+        <span className="border-danger/30 bg-danger/10 text-danger ring-4 ring-danger/8 flex size-11 items-center justify-center rounded-full border">
           <ShieldX className="size-5" aria-hidden="true" />
         </span>
         <div className="space-y-1.5">
@@ -154,7 +154,7 @@ export default async function DocumentDetailPage({
         <div className="flex min-w-0 items-start gap-3">
           <FileTypeIcon mimeType={doc.mimeType} className="size-11" />
           <div className="min-w-0 space-y-1.5">
-            <h1 className="text-ink text-xl font-semibold tracking-[-0.02em] break-all sm:text-2xl">
+            <h1 className="font-display text-ink text-2xl font-medium tracking-[-0.02em] break-all sm:text-3xl">
               {doc.filename}
             </h1>
             <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">

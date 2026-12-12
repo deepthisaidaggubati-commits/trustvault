@@ -191,14 +191,14 @@ export function UploadDialog({
             onDragLeave={() => setDragging(false)}
             onDrop={handleDrop}
             className={cn(
-              'flex flex-col items-center justify-center gap-3 rounded-xl border border-dashed px-4 py-8 text-center transition-[border-color,background-color,box-shadow] duration-(--duration-base)',
+              'flex flex-col items-center justify-center gap-3 rounded-xl border border-dashed px-4 py-8 text-center transition-[border-color,background-color] duration-(--duration-base)',
               dragging
-                ? 'border-brand bg-brand/8 shadow-[0_0_30px_-10px_var(--brand)]'
-                : 'border-line-strong bg-surface-2/80 hover:border-ink-muted/80',
+                ? 'border-brand bg-sand/70'
+                : 'border-line-strong bg-surface-2/80 hover:border-ink-subtle',
             )}
           >
             {selectedFile ? (
-              <div className="animate-enter border-line bg-surface flex w-full items-center gap-3 rounded-lg border p-3 text-left shadow-[inset_0_1px_0_rgb(255_255_255/0.04)]">
+              <div className="animate-enter border-line bg-surface flex w-full items-center gap-3 rounded-lg border p-3 text-left shadow-xs">
                 <FileTypeIcon mimeType={selectedFile.type} />
                 <div className="min-w-0 flex-1">
                   <p className="text-ink truncate text-sm font-medium">
@@ -233,9 +233,9 @@ export function UploadDialog({
               <>
                 <span
                   className={cn(
-                    'flex size-11 items-center justify-center rounded-full border transition-[transform,border-color,background-color,color,box-shadow] duration-(--duration-base)',
+                    'flex size-11 items-center justify-center rounded-full border transition-[transform,border-color,background-color,color] duration-(--duration-base)',
                     dragging
-                      ? 'border-brand/60 bg-brand/15 text-brand scale-110 shadow-[0_0_20px_-4px_var(--brand)]'
+                      ? 'border-brand/50 bg-brand/12 text-brand scale-110'
                       : 'border-line bg-surface text-ink-muted',
                   )}
                 >
@@ -302,7 +302,7 @@ export function UploadDialog({
                 className="bg-line h-2 w-full overflow-hidden rounded-full"
               >
                 <div
-                  className="progress-shimmer h-full rounded-full bg-linear-to-r from-[var(--brand)] to-[var(--rose)] transition-[width] duration-(--duration-base)"
+                  className="progress-shimmer bg-brand h-full rounded-full transition-[width] duration-(--duration-base)"
                   style={{ width: `${progress}%` }}
                 />
               </div>

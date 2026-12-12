@@ -197,7 +197,7 @@ export function ListToolbar({
                   aria-pressed={active}
                   className={
                     active
-                      ? 'border-brand/50 bg-brand/12 text-ink inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-medium shadow-[0_0_16px_-6px_var(--brand)] transition-[background-color,border-color,color,transform] duration-(--duration-fast) active:scale-[0.97]'
+                      ? 'border-brand/35 bg-sand text-ink inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-medium transition-[background-color,border-color,color,transform] duration-(--duration-fast) active:scale-[0.97]'
                       : 'border-line bg-surface text-ink-muted hover:border-line-strong hover:text-ink inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-medium transition-[background-color,border-color,color,transform] duration-(--duration-fast) active:scale-[0.97]'
                   }
                 >

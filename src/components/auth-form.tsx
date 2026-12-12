@@ -94,9 +94,9 @@ export function AuthForm({ mode }: { mode: AuthMode }) {
   const lengthOk = length >= 12 && length <= 128;
 
   return (
-    <div className="surface-card animate-enter border-line bg-surface/85 w-full max-w-sm rounded-xl border p-6 backdrop-blur-sm sm:p-8">
+    <div className="surface-card animate-enter border-line bg-surface w-full max-w-sm rounded-xl border p-6 sm:p-8">
       <div className="mb-7 space-y-2">
-        <h1 className="text-ink text-[1.75rem] font-semibold tracking-[-0.02em]">
+        <h1 className="font-display text-ink text-3xl font-medium tracking-[-0.02em]">
           {isSignup ? 'Create your account' : 'Welcome back'}
         </h1>
         <p className="text-ink-muted text-sm leading-relaxed">

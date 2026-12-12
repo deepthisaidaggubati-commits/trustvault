@@ -15,7 +15,7 @@ export default function AppErrorBoundary({
       role="alert"
       className="surface-card animate-enter border-line bg-surface flex flex-col items-start gap-4 rounded-xl border p-6 sm:p-8"
     >
-      <span className="border-danger/30 bg-danger/10 text-danger flex size-11 items-center justify-center rounded-full border shadow-[0_0_24px_-8px_var(--danger)]">
+      <span className="border-danger/30 bg-danger/10 text-danger ring-4 ring-danger/8 flex size-11 items-center justify-center rounded-full border">
         <AlertTriangle className="size-5" aria-hidden="true" />
       </span>
       <div className="space-y-1.5">

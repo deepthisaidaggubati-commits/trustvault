@@ -130,7 +130,7 @@ function AccountMenu({
           )}
         >
           <span
-            className="text-canvas flex size-7 shrink-0 items-center justify-center rounded-full bg-linear-to-br from-[var(--brand)] to-[var(--rose)] text-xs font-semibold ring-1 ring-white/15 transition-[transform,box-shadow] duration-(--duration-fast) group-hover/account:scale-105 group-hover/account:shadow-[0_0_12px_-2px_var(--brand)]"
+            className="bg-brand text-brand-foreground flex size-7 shrink-0 items-center justify-center rounded-full text-xs font-semibold transition-transform duration-(--duration-fast) group-hover/account:scale-105"
             aria-hidden="true"
           >
             {initials(user.email)}
@@ -221,7 +221,7 @@ function SidebarLink({
         <motion.span
           layoutId={`${layoutPrefix}-active-bg`}
           transition={{ type: 'spring', stiffness: 380, damping: 32 }}
-          className="bg-brand/12 border-brand/20 absolute inset-0 -z-10 rounded-md border shadow-[inset_0_1px_0_rgb(255_255_255/0.05)]"
+          className="bg-sand/85 border-line absolute inset-0 -z-10 rounded-md border"
           aria-hidden="true"
         />
       )}
@@ -229,7 +229,7 @@ function SidebarLink({
         <motion.span
           layoutId={`${layoutPrefix}-active-rail`}
           transition={{ type: 'spring', stiffness: 380, damping: 32 }}
-          className="bg-brand absolute top-2 bottom-2 left-0 w-0.5 rounded-full shadow-[0_0_10px_var(--brand)]"
+          className="bg-brand absolute top-2 bottom-2 left-0 w-0.5 rounded-full"
           aria-hidden="true"
         />
       )}
@@ -270,10 +270,10 @@ export function AppShell({
   const [drawerOpen, setDrawerOpen] = useState(false);
 
   return (
-    <div className="bg-app-glow flex min-h-dvh">
+    <div className="bg-canvas flex min-h-dvh">
       <a
         href="#main"
-        className="bg-ink text-surface sr-only z-50 rounded-md px-3 py-2 text-sm focus:not-sr-only focus:fixed focus:top-3 focus:left-3"
+        className="bg-ink text-canvas sr-only z-50 rounded-md px-3 py-2 text-sm focus:not-sr-only focus:fixed focus:top-3 focus:left-3"
       >
         Skip to content
       </a>
@@ -365,8 +365,8 @@ export function AppShell({
                 </Button>
               </DialogPrimitive.Trigger>
               <DialogPrimitive.Portal>
-                <DialogPrimitive.Overlay className="data-open:animate-in data-open:fade-in-0 data-closed:animate-out data-closed:fade-out-0 fixed inset-0 z-50 bg-black/45" />
-                <DialogPrimitive.Content className="bg-surface border-line data-open:animate-in data-open:slide-in-from-left data-closed:animate-out data-closed:slide-out-to-left fixed inset-y-0 left-0 z-50 flex w-72 flex-col border-r duration-(--duration-base) outline-none">
+                <DialogPrimitive.Overlay className="data-open:animate-in data-open:fade-in-0 data-closed:animate-out data-closed:fade-out-0 fixed inset-0 z-50 bg-[#202421]/30 backdrop-blur-[2px]" />
+                <DialogPrimitive.Content className="bg-surface border-line data-open:animate-in data-open:slide-in-from-left data-closed:animate-out data-closed:slide-out-to-left surface-dialog fixed inset-y-0 left-0 z-50 flex w-72 flex-col border-r duration-(--duration-base) outline-none">
                   <div className="flex h-14 items-center justify-between px-4">
                     <DialogPrimitive.Title asChild>
                       <span>
@@ -415,8 +415,8 @@ export function AppShell({
           <AccountMenu user={user} compact />
         </header>
 
-        {/* Desktop utility bar: keeps navigation context + security state anchored without height bloat */}
-        <div className="border-line/70 bg-canvas/70 hidden h-11 items-center justify-between border-b px-10 backdrop-blur-sm lg:flex">
+        {/* Desktop utility bar: clean editorial strip anchored over Soft Ivory canvas */}
+        <div className="border-line bg-surface/80 hidden h-12 items-center justify-between border-b px-10 backdrop-blur-sm lg:flex">
           <span className="text-ink-muted font-mono text-xs">
             {routeTitle(pathname)}
           </span>
@@ -426,7 +426,7 @@ export function AppShell({
               aria-hidden="true"
             />
             <Lock className="text-brand size-3" aria-hidden="true" />
-            Server-checked authz · Zero client trust
+            Server-checked access
           </span>
         </div>
 
@@ -468,7 +468,7 @@ export function AppShell({
                     <motion.span
                       layoutId="mobile-tab-indicator"
                       transition={{ type: 'spring', stiffness: 380, damping: 32 }}
-                      className="bg-brand absolute top-0 h-0.5 w-8 rounded-full shadow-[0_0_8px_var(--brand)]"
+                      className="bg-brand absolute top-0 h-0.5 w-8 rounded-full"
                       aria-hidden="true"
                     />
                   )}

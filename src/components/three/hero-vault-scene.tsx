@@ -4,14 +4,14 @@ import { useCallback, useState } from 'react';
 import dynamic from 'next/dynamic';
 import { VaultArt } from '@/components/ds/vault-art';
 
-const VaultLatticeCanvas = dynamic(
+const VaultSculptureCanvas = dynamic(
   () =>
-    import('@/components/three/vault-lattice-canvas').then(
-      (mod) => mod.VaultLatticeCanvas,
+    import('@/components/three/vault-sculpture-canvas').then(
+      (mod) => mod.VaultSculptureCanvas,
     ),
   {
     ssr: false,
-    loading: () => <VaultArt className="w-full" />,
+    loading: () => <VaultArt className="mx-auto w-full max-w-md" />,
   },
 );
 
@@ -20,12 +20,8 @@ export function HeroVaultScene() {
   const handleFallback = useCallback(() => setFallback(true), []);
 
   if (fallback) {
-    return <VaultArt className="animate-float w-full" />;
+    return <VaultArt className="animate-float mx-auto w-full max-w-md" />;
   }
 
-  return (
-    <div className="relative">
-      <VaultLatticeCanvas onFallback={handleFallback} />
-    </div>
-  );
+  return <VaultSculptureCanvas onFallback={handleFallback} />;
 }

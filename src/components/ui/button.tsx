@@ -9,19 +9,20 @@ const buttonVariants = cva(
   {
     variants: {
       variant: {
-        // Solid cerulean with a light sweep and soft glow on hover.
+        // Primary action: Forest Green with crisp studio elevation and tactile press feedback.
         default:
-          'shine bg-primary text-primary-foreground shadow-[inset_0_1px_0_rgb(255_255_255/0.22)] hover:bg-primary/92 hover:shadow-[inset_0_1px_0_rgb(255_255_255/0.25),0_8px_24px_-8px_var(--brand)]',
-        // The main call to action: cerulean, same treatment, used at most once per view.
+          'bg-primary text-primary-foreground shadow-[0_1px_2px_rgb(32_36_33/0.12)] hover:bg-[#264a3d] hover:shadow-[0_4px_12px_-4px_rgb(49_92_76/0.35)]',
+        // Hero/main CTA: identical Forest Green treatment for calm visual restraint.
         accent:
-          'shine bg-brand text-brand-foreground shadow-[inset_0_1px_0_rgb(255_255_255/0.25)] hover:bg-brand/92 hover:shadow-[inset_0_1px_0_rgb(255_255_255/0.28),0_10px_30px_-8px_var(--brand)]',
+          'bg-brand text-brand-foreground shadow-[0_1px_2px_rgb(32_36_33/0.12)] hover:bg-[#264a3d] hover:shadow-[0_6px_16px_-6px_rgb(49_92_76/0.4)]',
         outline:
-          'border-line bg-surface text-ink shadow-[inset_0_1px_0_rgb(255_255_255/0.03)] hover:border-brand/45 hover:bg-accent aria-expanded:bg-accent',
+          'border-line-strong bg-surface text-ink shadow-[0_1px_2px_rgb(32_36_33/0.04)] hover:border-brand/50 hover:bg-sand/55 aria-expanded:bg-sand/55',
         secondary:
-          'border-line bg-surface-2 text-ink hover:border-line-strong/70 hover:bg-accent aria-expanded:bg-accent',
-        ghost: 'text-ink-muted hover:text-ink hover:bg-accent aria-expanded:bg-accent',
+          'border-line bg-surface-2 text-ink hover:bg-sand/75 aria-expanded:bg-sand/75',
+        ghost:
+          'text-ink-muted hover:text-ink hover:bg-sand/60 aria-expanded:bg-sand/60',
         destructive:
-          'bg-danger text-destructive-foreground shadow-[inset_0_1px_0_rgb(255_255_255/0.2)] hover:bg-danger/90 hover:shadow-[0_8px_22px_-10px_var(--danger)] focus-visible:outline-danger',
+          'bg-danger text-destructive-foreground shadow-[0_1px_2px_rgb(32_36_33/0.12)] hover:bg-[#9b3125] focus-visible:outline-danger',
         link: 'text-brand underline-offset-4 hover:underline',
       },
       size: {

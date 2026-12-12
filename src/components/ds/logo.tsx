@@ -6,7 +6,7 @@ export function LogoMark({ className }: { className?: string }) {
     <svg
       viewBox="0 0 24 24"
       className={cn(
-        'size-6 shrink-0 transition-[transform,filter] duration-(--duration-fast) group-hover/logo:scale-105 group-hover/logo:drop-shadow-[0_0_8px_color-mix(in_oklab,var(--brand)_65%,transparent)]',
+        'size-6 shrink-0 transition-transform duration-(--duration-fast) group-hover/logo:scale-105',
         className,
       )}
       aria-hidden="true"
@@ -18,10 +18,10 @@ export function LogoMark({ className }: { className?: string }) {
         width="21"
         height="21"
         rx="6"
-        className="fill-ink"
+        className="fill-brand"
       />
-      <circle cx="12" cy="10" r="3" className="fill-canvas" />
-      <path d="M10.6 12h2.8l.9 5.5h-4.6z" className="fill-canvas" />
+      <circle cx="12" cy="10" r="2.8" className="fill-canvas" />
+      <path d="M10.7 12h2.6l.8 5.2H9.9z" className="fill-canvas" />
     </svg>
   );
 }

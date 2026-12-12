@@ -32,7 +32,7 @@ const Toaster = ({ ...props }: ToasterProps) => {
 
   return (
     <Sonner
-      theme="system"
+      theme="light"
       position={isMobile ? 'top-center' : 'bottom-right'}
       className="toaster group"
       icons={{

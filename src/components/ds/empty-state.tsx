@@ -13,8 +13,8 @@ export function EmptyState({
   action?: ReactNode;
 }) {
   return (
-    <div className="surface-card animate-enter border-line bg-surface flex flex-col items-center justify-center gap-3.5 rounded-xl border border-dashed px-6 py-16 text-center">
-      <span className="border-brand/25 bg-brand/8 text-brand flex size-12 items-center justify-center rounded-full border shadow-[0_0_24px_-8px_var(--brand)]">
+    <div className="surface-card animate-enter border-line-strong bg-surface flex flex-col items-center justify-center gap-3.5 rounded-xl border border-dashed px-6 py-16 text-center">
+      <span className="border-line bg-sand text-brand flex size-12 items-center justify-center rounded-full border">
         <Icon className="size-5" aria-hidden="true" />
       </span>
       <div className="max-w-sm space-y-1">

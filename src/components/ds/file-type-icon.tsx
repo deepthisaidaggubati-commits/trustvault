@@ -41,11 +41,11 @@ export function FileTypeIcon({
           : File;
   const tone =
     kind === 'pdf'
-      ? 'border-rose/25 bg-rose/8 text-rose'
+      ? 'border-danger/25 bg-danger/8 text-danger'
       : kind === 'image'
-        ? 'border-brand/25 bg-brand/10 text-brand'
+        ? 'border-brand/25 bg-brand/8 text-brand'
         : kind === 'text'
-          ? 'border-success/25 bg-success/10 text-success'
+          ? 'border-sage bg-sand/70 text-ink'
           : 'border-line bg-surface-2 text-ink-muted';
   return (
     <span
