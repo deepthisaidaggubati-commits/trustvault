@@ -43,3 +43,6 @@ next-env.d.ts
 
 # local generated user & presentation manuals (never commit/push to GitHub)
 /manuals/
+
+# local documentation kept out of remote repository
+/docs/
