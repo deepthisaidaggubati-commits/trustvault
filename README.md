@@ -3,8 +3,7 @@
 A confidential document-sharing vault. The wrong person cannot reach a file, revoking access works on the very next request, and every security-relevant action lands in an append-only, hash-chained audit log.
 
 - **Live:** https://trustvault-mcp8.vercel.app
-- **Threat model:** [THREATS.md](THREATS.md) · **Architecture:** [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) · **Demo script:** [docs/DEMO.md](docs/DEMO.md)
-- **AI usage log:** [PROMPTS.md](PROMPTS.md) · **Build ledger:** [docs/PROGRESS.md](docs/PROGRESS.md)
+- **Threat model:** [THREATS.md](THREATS.md) · **AI usage log:** [PROMPTS.md](PROMPTS.md)
 
 ## What it does
 
@@ -26,6 +25,13 @@ A confidential document-sharing vault. The wrong person cannot reach a file, rev
 4. **G4:** share, revoke and delete need the `manage` capability, which only the real owner (read from the DB) or an admin has. Revoke is keyed by `(document, grantee)`, never by a client-supplied share id.
 5. **G5:** `audit_log` is append-only in Postgres: the runtime role has only `SELECT, INSERT`, triggers block `UPDATE/DELETE/TRUNCATE`, and a SHA-256 hash chain is maintained by a locked trigger. Each entry is written in the same transaction as its action and fails closed.
 6. **Defence in depth:** AES-256-GCM encryption at rest (AAD = document id), magic-byte upload allowlist, nonce CSP, a CSP `sandbox` on served content, Origin + Fetch-Metadata CSRF checks, and login rate limiting.
+
+## Architecture
+
+- **Proxy (`src/proxy.ts`):** Issues per-request CSP nonces only (no auth or authz logic, protecting against middleware-bypass classes).
+- **Pages & Route Handlers (`src/app/**`):** Call `src/server/services/*` only; ESLint forbids direct imports from `src/server/db/*` or `src/server/authz/*`.
+- **Service & Policy (`src/server/services/*`, `src/server/authz/*`):** Every operation runs `resolveAccess()` against Postgres and checks `can()` before reading or decrypting bytes.
+- **Audit integrity (`drizzle/0001_audit_append_only.sql`, `drizzle/0002_app_role_grants.sql`):** Runtime role `trustvault_app` has `SELECT, INSERT` only on `audit_log`; triggers enforce append-only history and lock `audit_chain_head` to compute a SHA-256 chain.
 
 ## Stack
 
