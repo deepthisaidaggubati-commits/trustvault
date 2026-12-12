@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { Inbox } from 'lucide-react';
+import { ChevronRight, Inbox } from 'lucide-react';
 import { EmptyState } from '@/components/ds/empty-state';
 import { FileTypeIcon, fileKindLabel } from '@/components/ds/file-type-icon';
 import { AccessChip } from '@/components/ds/status-chip';
@@ -9,6 +9,7 @@ import {
   ListToolbar,
   NoMatches,
   applyListParams,
+  countByType,
   formatDate,
   useListParams,
 } from '@/components/ds/list-controls';
@@ -37,18 +38,58 @@ export function SharedTable({ documents }: { documents: SharedListRow[] }) {
   }
 
   const rows = applyListParams(documents, params, (d) => d.grantedAt);
+  const typeCounts = countByType(documents);
+  const downloadCount = documents.filter(
+    (d) => d.permission === 'download',
+  ).length;
+  const viewOnlyCount = documents.length - downloadCount;
 
   return (
     <>
-      <ListToolbar params={params} searchLabel="Search shared documents" />
+      <dl className="surface-card animate-enter border-line bg-surface mb-6 grid grid-cols-3 divide-x divide-[var(--line)] overflow-hidden rounded-xl border">
+        {[
+          {
+            label: 'Shared with you',
+            value: String(documents.length),
+            accent: 'text-ink',
+          },
+          {
+            label: 'View & download',
+            value: String(downloadCount),
+            accent: 'text-brand',
+          },
+          {
+            label: 'View only',
+            value: String(viewOnlyCount),
+            accent: 'text-ink-muted',
+          },
+        ].map((stat) => (
+          <div key={stat.label} className="px-4 py-3.5">
+            <dt className="text-ink-muted text-[11px] uppercase tracking-wider">
+              {stat.label}
+            </dt>
+            <dd className={`mt-1 font-mono text-lg font-semibold ${stat.accent}`}>
+              {stat.value}
+            </dd>
+          </div>
+        ))}
+      </dl>
+
+      <ListToolbar
+        params={params}
+        searchLabel="Search shared documents"
+        totalCount={documents.length}
+        matchedCount={rows.length}
+        typeCounts={typeCounts}
+      />
       {rows.length === 0 ? (
         <NoMatches onClear={params.clear} />
       ) : (
         <>
-          <div className="border-line bg-surface hidden overflow-hidden rounded-lg border md:block">
+          <div className="surface-card animate-enter border-line bg-surface hidden overflow-hidden rounded-xl border md:block">
             <table className="w-full text-sm">
               <thead>
-                <tr className="border-line text-ink-muted border-b text-left text-xs">
+                <tr className="border-line bg-surface-2/60 text-ink-muted border-b text-left text-xs">
                   <th scope="col" className="w-1/2 px-4 py-3 font-medium">
                     Name
                   </th>
@@ -63,20 +104,20 @@ export function SharedTable({ documents }: { documents: SharedListRow[] }) {
                   </th>
                 </tr>
               </thead>
-              <tbody>
+              <tbody className="stagger-list">
                 {rows.map((doc) => (
                   <tr
                     key={doc.id}
-                    className="border-line hover:bg-surface-2 relative border-b transition-colors last:border-b-0"
+                    className="border-line hover:bg-surface-2/90 group relative border-b transition-colors duration-(--duration-fast) last:border-b-0"
                   >
-                    <td className="max-w-0 px-4 py-3">
+                    <td className="max-w-0 px-4 py-3.5">
                       <div className="flex items-center gap-3">
                         <FileTypeIcon mimeType={doc.mimeType} />
                         <div className="min-w-0">
                           <Link
                             href={`/documents/${doc.id}`}
                             prefetch={false}
-                            className="text-ink block truncate font-medium after:absolute after:inset-0 hover:underline hover:underline-offset-4"
+                            className="text-ink group-hover:text-brand block truncate font-medium transition-colors duration-(--duration-fast) after:absolute after:inset-0"
                           >
                             {doc.filename}
                           </Link>
@@ -86,14 +127,28 @@ export function SharedTable({ documents }: { documents: SharedListRow[] }) {
                         </div>
                       </div>
                     </td>
-                    <td className="text-ink-muted max-w-[220px] truncate px-4 py-3 font-mono text-xs">
-                      {doc.ownerEmail}
+                    <td className="text-ink-muted max-w-[220px] px-4 py-3.5 font-mono text-xs">
+                      <span className="flex items-center gap-2">
+                        <span
+                          className="border-line bg-surface-2 text-ink inline-flex size-5 shrink-0 items-center justify-center rounded-full border font-sans text-[10px] font-semibold"
+                          aria-hidden="true"
+                        >
+                          {doc.ownerEmail.slice(0, 1).toUpperCase()}
+                        </span>
+                        <span className="truncate">{doc.ownerEmail}</span>
+                      </span>
                     </td>
-                    <td className="px-4 py-3">
+                    <td className="px-4 py-3.5">
                       <AccessChip level={doc.permission} />
                     </td>
-                    <td className="text-ink-muted px-4 py-3 text-right font-mono text-xs whitespace-nowrap">
-                      {formatDate(doc.grantedAt)}
+                    <td className="text-ink-muted px-4 py-3.5 text-right font-mono text-xs whitespace-nowrap">
+                      <span className="inline-flex items-center justify-end gap-2">
+                        {formatDate(doc.grantedAt)}
+                        <ChevronRight
+                          className="text-ink-muted/60 group-hover:text-brand size-4 transition-transform duration-(--duration-fast) group-hover:translate-x-0.5"
+                          aria-hidden="true"
+                        />
+                      </span>
                     </td>
                   </tr>
                 ))}
@@ -101,13 +156,13 @@ export function SharedTable({ documents }: { documents: SharedListRow[] }) {
             </table>
           </div>
 
-          <ul className="space-y-2 md:hidden">
+          <ul className="stagger-list space-y-2 md:hidden">
             {rows.map((doc) => (
               <li key={doc.id}>
                 <Link
                   href={`/documents/${doc.id}`}
                   prefetch={false}
-                  className="border-line bg-surface active:bg-surface-2 flex items-center gap-3 rounded-lg border p-3.5 transition-colors"
+                  className="surface-card border-line bg-surface active:bg-surface-2 hover:border-brand/40 flex items-center gap-3 rounded-xl border p-3.5 transition-[border-color,background-color,transform] duration-(--duration-fast) active:scale-[0.99]"
                 >
                   <FileTypeIcon mimeType={doc.mimeType} className="size-10" />
                   <div className="min-w-0 flex-1">

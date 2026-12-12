@@ -2,7 +2,15 @@
 
 import { useState, type FormEvent } from 'react';
 import { useRouter } from 'next/navigation';
-import { Download, Eye, Loader2, Lock, UserPlus, UserX } from 'lucide-react';
+import {
+  Download,
+  Eye,
+  Loader2,
+  Lock,
+  LockOpen,
+  UserPlus,
+  UserX,
+} from 'lucide-react';
 import { toast } from 'sonner';
 import {
   AlertDialog,
@@ -171,7 +179,7 @@ export function SharePanel({
           <div
             id="share-error"
             role="alert"
-            className="border-danger/30 bg-danger/8 text-danger rounded-md border px-3 py-2 text-sm"
+            className="animate-shake border-danger/30 bg-danger/10 text-danger rounded-md border px-3 py-2 text-sm"
           >
             {error}
           </div>
@@ -225,35 +233,62 @@ export function SharePanel({
       </form>
 
       <section aria-labelledby="recipients-heading" className="space-y-3">
-        <div className="flex items-baseline justify-between">
-          <h3 id="recipients-heading" className="text-ink text-sm font-medium">
-            People with access
-          </h3>
+        <div className="flex items-center justify-between gap-2">
+          <div className="flex items-center gap-2">
+            <span
+              className={
+                shares.length === 0
+                  ? 'border-line bg-surface-2 text-ink-muted inline-flex size-6 items-center justify-center rounded-full border'
+                  : 'border-brand/30 bg-brand/12 text-brand inline-flex size-6 items-center justify-center rounded-full border'
+              }
+              aria-hidden="true"
+            >
+              {shares.length === 0 ? (
+                <Lock className="size-3.5" />
+              ) : (
+                <LockOpen className="size-3.5 animate-pop" />
+              )}
+            </span>
+            <h3 id="recipients-heading" className="text-ink text-sm font-medium">
+              People with access
+            </h3>
+          </div>
           <span className="text-ink-muted text-xs">
-            Revoking takes effect immediately.
+            {shares.length > 0
+              ? `${shares.length} active · instant revoke`
+              : 'Revoking takes effect immediately.'}
           </span>
         </div>
         {shares.length === 0 ? (
-          <div className="border-line text-ink-muted flex items-center gap-2 rounded-md border border-dashed px-3 py-3 text-sm">
+          <div className="animate-enter border-line bg-surface-2/40 text-ink-muted flex items-center gap-2.5 rounded-lg border border-dashed px-3.5 py-3.5 text-sm">
             <Lock className="size-4 shrink-0" aria-hidden="true" />
             <span>Private — not shared with anyone.</span>
           </div>
         ) : (
-          <ul className="border-line divide-line divide-y rounded-md border">
+          <ul className="stagger-list surface-card border-line bg-surface divide-line divide-y overflow-hidden rounded-lg border">
             {shares.map((item) => {
               const isBusy = busyId === item.granteeId;
               return (
-                <li key={item.granteeId} className="space-y-2.5 p-3">
-                  <div className="flex min-w-0 items-center gap-2.5">
-                    <span
-                      className="bg-surface-2 border-line text-ink flex size-7 shrink-0 items-center justify-center rounded-full border text-xs font-semibold"
-                      aria-hidden="true"
-                    >
-                      {item.email.slice(0, 1).toUpperCase()}
-                    </span>
-                    <span className="text-ink min-w-0 truncate text-sm">
-                      {item.email}
-                    </span>
+                <li
+                  key={item.granteeId}
+                  className="animate-enter hover:bg-surface-2/60 space-y-2.5 p-3 transition-colors duration-(--duration-fast)"
+                >
+                  <div className="flex min-w-0 items-center justify-between gap-2.5">
+                    <div className="flex min-w-0 items-center gap-2.5">
+                      <span
+                        className={
+                          item.permission === 'download'
+                            ? 'bg-brand/12 border-brand/30 text-brand flex size-7 shrink-0 items-center justify-center rounded-full border text-xs font-semibold'
+                            : 'bg-surface-2 border-line text-ink flex size-7 shrink-0 items-center justify-center rounded-full border text-xs font-semibold'
+                        }
+                        aria-hidden="true"
+                      >
+                        {item.email.slice(0, 1).toUpperCase()}
+                      </span>
+                      <span className="text-ink min-w-0 truncate text-sm">
+                        {item.email}
+                      </span>
+                    </div>
                   </div>
                   <div className="flex items-center gap-2">
                     <Select

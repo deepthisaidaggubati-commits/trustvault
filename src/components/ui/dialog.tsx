@@ -39,7 +39,7 @@ function DialogOverlay({
     <DialogPrimitive.Overlay
       data-slot="dialog-overlay"
       className={cn(
-        'data-open:animate-in data-open:fade-in-0 data-closed:animate-out data-closed:fade-out-0 fixed inset-0 isolate z-50 bg-black/45 duration-200',
+        'data-open:animate-in data-open:fade-in-0 data-closed:animate-out data-closed:fade-out-0 fixed inset-0 isolate z-50 bg-black/60 backdrop-blur-[2px] duration-200',
         className,
       )}
       {...props}
@@ -62,7 +62,7 @@ function DialogContent({
         data-slot="dialog-content"
         className={cn(
           // Centred dialog on desktop; a bottom sheet on phones (thumb-reachable, safe-area aware).
-          'bg-popover text-popover-foreground border-line data-open:animate-in data-open:fade-in-0 data-closed:animate-out data-closed:fade-out-0 max-sm:data-open:slide-in-from-bottom-8 sm:data-open:zoom-in-[0.98] sm:data-closed:zoom-out-[0.98] fixed z-50 grid w-full gap-4 border p-5 text-sm shadow-(--shadow-overlay) duration-200 outline-none max-sm:inset-x-0 max-sm:bottom-0 max-sm:max-h-[90dvh] max-sm:overflow-y-auto max-sm:rounded-t-lg max-sm:pb-[calc(1.25rem+env(safe-area-inset-bottom))] sm:top-1/2 sm:left-1/2 sm:max-w-md sm:-translate-x-1/2 sm:-translate-y-1/2 sm:rounded-lg',
+          'surface-dialog bg-popover text-popover-foreground border-line data-open:animate-in data-open:fade-in-0 data-closed:animate-out data-closed:fade-out-0 max-sm:data-open:slide-in-from-bottom-8 sm:data-open:zoom-in-[0.97] sm:data-closed:zoom-out-[0.97] fixed z-50 grid w-full gap-4 border p-5 text-sm duration-200 outline-none max-sm:inset-x-0 max-sm:bottom-0 max-sm:max-h-[90dvh] max-sm:overflow-y-auto max-sm:rounded-t-xl max-sm:pb-[calc(1.25rem+env(safe-area-inset-bottom))] sm:top-1/2 sm:left-1/2 sm:max-w-md sm:-translate-x-1/2 sm:-translate-y-1/2 sm:rounded-xl',
           className,
         )}
         {...props}

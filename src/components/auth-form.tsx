@@ -3,7 +3,7 @@
 import { useState, type FormEvent } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { CircleAlert, Eye, EyeOff, Loader2 } from 'lucide-react';
+import { Check, CircleAlert, Eye, EyeOff, Loader2 } from 'lucide-react';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -94,8 +94,8 @@ export function AuthForm({ mode }: { mode: AuthMode }) {
   const lengthOk = length >= 12 && length <= 128;
 
   return (
-    <div className="w-full max-w-sm">
-      <div className="mb-8 space-y-2">
+    <div className="surface-card animate-enter border-line bg-surface/85 w-full max-w-sm rounded-xl border p-6 backdrop-blur-sm sm:p-8">
+      <div className="mb-7 space-y-2">
         <h1 className="text-ink text-[1.75rem] font-semibold tracking-[-0.02em]">
           {isSignup ? 'Create your account' : 'Welcome back'}
         </h1>
@@ -110,7 +110,7 @@ export function AuthForm({ mode }: { mode: AuthMode }) {
         {error && (
           <div
             role="alert"
-            className="border-danger/30 bg-danger/8 text-danger flex items-start gap-2 rounded-md border px-3 py-2.5 text-sm"
+            className="animate-shake border-danger/30 bg-danger/10 text-danger flex items-start gap-2 rounded-md border px-3 py-2.5 text-sm"
           >
             <CircleAlert
               className="mt-0.5 size-4 shrink-0"
@@ -146,11 +146,12 @@ export function AuthForm({ mode }: { mode: AuthMode }) {
             {isSignup && (
               <span
                 className={cn(
-                  'font-mono text-xs',
+                  'inline-flex items-center gap-1 font-mono text-xs transition-colors',
                   lengthOk ? 'text-success' : 'text-ink-muted',
                 )}
                 aria-hidden="true"
               >
+                {lengthOk && <Check className="animate-pop size-3" />}
                 {length}/12
               </span>
             )}
@@ -215,7 +216,7 @@ export function AuthForm({ mode }: { mode: AuthMode }) {
             </div>
           )}
           {capsLock && (
-            <p className="text-warning text-xs" role="status">
+            <p className="animate-enter text-warning text-xs" role="status">
               Caps Lock is on.
             </p>
           )}

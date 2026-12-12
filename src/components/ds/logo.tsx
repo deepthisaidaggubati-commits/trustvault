@@ -5,7 +5,10 @@ export function LogoMark({ className }: { className?: string }) {
   return (
     <svg
       viewBox="0 0 24 24"
-      className={cn('size-6 shrink-0', className)}
+      className={cn(
+        'size-6 shrink-0 transition-[transform,filter] duration-(--duration-fast) group-hover/logo:scale-105 group-hover/logo:drop-shadow-[0_0_8px_color-mix(in_oklab,var(--brand)_65%,transparent)]',
+        className,
+      )}
       aria-hidden="true"
       focusable="false"
     >
@@ -27,12 +30,14 @@ export function Logo({ className }: { className?: string }) {
   return (
     <span
       className={cn(
-        'text-ink flex items-center gap-2 text-[0.9375rem] font-semibold tracking-[-0.01em]',
+        'group/logo text-ink flex items-center gap-2 text-[0.9375rem] font-semibold tracking-[-0.01em]',
         className,
       )}
     >
       <LogoMark />
-      <span>TrustVault</span>
+      <span className="transition-colors duration-(--duration-fast) group-hover/logo:text-brand">
+        TrustVault
+      </span>
     </span>
   );
 }

@@ -23,8 +23,8 @@ export default async function AdminPage() {
 
   if (verification.kind === 'forbidden') {
     return (
-      <div className="border-line bg-surface flex flex-col items-start gap-4 rounded-lg border p-6 sm:p-8">
-        <span className="border-danger/30 bg-danger/10 text-danger flex size-10 items-center justify-center rounded-full border">
+      <div className="surface-card animate-enter border-line bg-surface flex flex-col items-start gap-4 rounded-xl border p-6 sm:p-8">
+        <span className="border-danger/30 bg-danger/10 text-danger flex size-11 items-center justify-center rounded-full border shadow-[0_0_24px_-8px_var(--danger)]">
           <ShieldX className="size-5" aria-hidden="true" />
         </span>
         <div className="space-y-1.5">

@@ -92,55 +92,152 @@ export function applyListParams<
   });
 }
 
+export type TypeCounts = Record<TypeFilter, number>;
+
+export function countByType<T extends { mimeType: string }>(
+  rows: T[],
+): TypeCounts {
+  const counts: TypeCounts = { all: rows.length, pdf: 0, image: 0, text: 0 };
+  for (const r of rows) {
+    const k = fileKind(r.mimeType);
+    if (k !== 'other') counts[k] += 1;
+  }
+  return counts;
+}
+
 export function ListToolbar({
   params,
   searchLabel,
   showSize = true,
+  totalCount,
+  matchedCount,
+  typeCounts,
 }: {
   params: ReturnType<typeof useListParams>;
   searchLabel: string;
   showSize?: boolean;
+  totalCount?: number;
+  matchedCount?: number;
+  typeCounts?: TypeCounts;
 }) {
   return (
-    <div className="mb-4 flex flex-col gap-2 sm:flex-row sm:items-center">
-      <div className="relative flex-1">
-        <Search
-          className="text-ink-muted pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2"
-          aria-hidden="true"
-        />
-        <Input
-          type="search"
-          aria-label={searchLabel}
-          placeholder="Search by name"
-          defaultValue={params.q}
-          onChange={(e) => params.setQ(e.target.value)}
-          className="pl-9"
-        />
+    <div className="mb-4 space-y-2.5">
+      <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
+        <div className="relative flex-1">
+          <Search
+            className="text-ink-muted pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2"
+            aria-hidden="true"
+          />
+          <Input
+            type="search"
+            aria-label={searchLabel}
+            placeholder="Search by name"
+            value={params.q}
+            onChange={(e) => params.setQ(e.target.value)}
+            className={params.q ? 'pr-9 pl-9' : 'pl-9'}
+          />
+          {params.q && (
+            <Button
+              type="button"
+              variant="ghost"
+              size="icon-xs"
+              onClick={() => params.setQ('')}
+              aria-label="Clear search"
+              className="text-ink-muted hover:text-ink animate-pop absolute top-1/2 right-1.5 -translate-y-1/2"
+            >
+              <X aria-hidden="true" />
+            </Button>
+          )}
+        </div>
+        <div className="grid grid-cols-2 gap-2 sm:flex">
+          <Select value={params.type} onValueChange={params.setType}>
+            <SelectTrigger
+              aria-label="Filter by type"
+              className="w-full sm:w-36"
+            >
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              {TYPE_OPTIONS.map((o) => (
+                <SelectItem key={o.value} value={o.value}>
+                  {o.label}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+          <Select value={params.sort} onValueChange={params.setSort}>
+            <SelectTrigger aria-label="Sort" className="w-full sm:w-36">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="newest">Newest first</SelectItem>
+              <SelectItem value="oldest">Oldest first</SelectItem>
+              <SelectItem value="name">Name A–Z</SelectItem>
+              {showSize && <SelectItem value="size">Largest first</SelectItem>}
+            </SelectContent>
+          </Select>
+        </div>
       </div>
-      <div className="grid grid-cols-2 gap-2 sm:flex">
-        <Select value={params.type} onValueChange={params.setType}>
-          <SelectTrigger aria-label="Filter by type" className="w-full sm:w-36">
-            <SelectValue />
-          </SelectTrigger>
-          <SelectContent>
-            {TYPE_OPTIONS.map((o) => (
-              <SelectItem key={o.value} value={o.value}>
-                {o.label}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
-        <Select value={params.sort} onValueChange={params.setSort}>
-          <SelectTrigger aria-label="Sort" className="w-full sm:w-36">
-            <SelectValue />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem value="newest">Newest first</SelectItem>
-            <SelectItem value="oldest">Oldest first</SelectItem>
-            <SelectItem value="name">Name A–Z</SelectItem>
-            {showSize && <SelectItem value="size">Largest first</SelectItem>}
-          </SelectContent>
-        </Select>
+
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        {typeCounts ? (
+          <div
+            className="flex flex-wrap items-center gap-1.5"
+            role="group"
+            aria-label="Quick type filters"
+          >
+            {TYPE_OPTIONS.map((o) => {
+              const count = typeCounts[o.value];
+              const active = params.type === o.value;
+              return (
+                <button
+                  key={o.value}
+                  type="button"
+                  onClick={() => params.setType(o.value)}
+                  aria-pressed={active}
+                  className={
+                    active
+                      ? 'border-brand/50 bg-brand/12 text-ink inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-medium shadow-[0_0_16px_-6px_var(--brand)] transition-[background-color,border-color,color,transform] duration-(--duration-fast) active:scale-[0.97]'
+                      : 'border-line bg-surface text-ink-muted hover:border-line-strong hover:text-ink inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-medium transition-[background-color,border-color,color,transform] duration-(--duration-fast) active:scale-[0.97]'
+                  }
+                >
+                  <span>{o.label}</span>
+                  <span
+                    className={
+                      active
+                        ? 'text-brand font-mono text-[11px]'
+                        : 'text-ink-muted/80 font-mono text-[11px]'
+                    }
+                  >
+                    {count}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+        ) : (
+          <span />
+        )}
+
+        {typeof totalCount === 'number' && (
+          <div className="flex flex-wrap items-center gap-2 text-xs">
+            <p className="text-ink-muted font-mono" aria-live="polite">
+              {params.active && typeof matchedCount === 'number'
+                ? `Showing ${matchedCount} of ${totalCount}`
+                : `${totalCount} ${totalCount === 1 ? 'document' : 'documents'}`}
+            </p>
+            {params.active && (
+              <button
+                type="button"
+                onClick={params.clear}
+                className="text-brand hover:text-ink inline-flex items-center gap-1 transition-colors"
+              >
+                <X className="size-3" aria-hidden="true" />
+                Reset
+              </button>
+            )}
+          </div>
+        )}
       </div>
     </div>
   );
@@ -148,7 +245,7 @@ export function ListToolbar({
 
 export function NoMatches({ onClear }: { onClear: () => void }) {
   return (
-    <div className="border-line bg-surface flex flex-col items-center gap-3 rounded-lg border border-dashed px-6 py-12 text-center">
+    <div className="surface-card animate-enter border-line bg-surface flex flex-col items-center gap-3 rounded-xl border border-dashed px-6 py-12 text-center">
       <p className="text-ink text-sm font-medium">No documents match.</p>
       <Button variant="outline" size="sm" onClick={onClear}>
         <X aria-hidden="true" />

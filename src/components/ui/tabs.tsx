@@ -68,8 +68,8 @@ function TabsTrigger({
         'group-data-[variant=line]/tabs-list:bg-transparent group-data-[variant=line]/tabs-list:data-active:bg-transparent dark:group-data-[variant=line]/tabs-list:data-active:border-transparent dark:group-data-[variant=line]/tabs-list:data-active:bg-transparent',
         'group-data-[variant=default]/tabs-list:h-10 group-data-[variant=default]/tabs-list:flex-none group-data-[variant=default]/tabs-list:rounded-none group-data-[variant=default]/tabs-list:px-0.5 group-data-[variant=default]/tabs-list:data-active:shadow-none',
         'text-ink-muted data-active:text-ink',
-        'group-data-[variant=default]/tabs-list:after:bg-brand group-data-[variant=default]/tabs-list:after:bottom-[-1px] group-data-[variant=default]/tabs-list:data-active:after:opacity-100',
-        'after:bg-foreground after:absolute after:opacity-0 after:transition-opacity group-data-horizontal/tabs:after:inset-x-0 group-data-horizontal/tabs:after:bottom-[-5px] group-data-horizontal/tabs:after:h-0.5 group-data-vertical/tabs:after:inset-y-0 group-data-vertical/tabs:after:-right-1 group-data-vertical/tabs:after:w-0.5 group-data-[variant=line]/tabs-list:data-active:after:opacity-100',
+        'group-data-[variant=default]/tabs-list:after:bg-brand group-data-[variant=default]/tabs-list:after:bottom-[-1px] group-data-[variant=default]/tabs-list:after:scale-x-0 group-data-[variant=default]/tabs-list:data-active:after:scale-x-100 group-data-[variant=default]/tabs-list:data-active:after:opacity-100 group-data-[variant=default]/tabs-list:after:shadow-[0_0_10px_var(--brand)]',
+        'after:bg-foreground after:absolute after:opacity-0 after:transition-[opacity,transform] after:duration-200 group-data-horizontal/tabs:after:inset-x-0 group-data-horizontal/tabs:after:bottom-[-5px] group-data-horizontal/tabs:after:h-0.5 group-data-vertical/tabs:after:inset-y-0 group-data-vertical/tabs:after:-right-1 group-data-vertical/tabs:after:w-0.5 group-data-[variant=line]/tabs-list:data-active:after:opacity-100',
         className,
       )}
       {...props}
@@ -84,7 +84,10 @@ function TabsContent({
   return (
     <TabsPrimitive.Content
       data-slot="tabs-content"
-      className={cn('flex-1 text-sm outline-none', className)}
+      className={cn(
+        'data-[state=active]:animate-panel-enter flex-1 text-sm outline-none',
+        className,
+      )}
       {...props}
     />
   );

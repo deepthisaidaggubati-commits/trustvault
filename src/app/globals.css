@@ -64,8 +64,16 @@
     0 12px 32px -12px rgb(10 11 13 / 0.18), 0 2px 6px -2px rgb(10 11 13 / 0.08);
 
   --animate-enter: enter var(--duration-base) var(--ease-out) both;
+  --animate-panel-enter: panel-enter 200ms var(--ease-out) both;
+  --animate-pop: pop 240ms var(--ease-out) both;
+  --animate-shake: shake-subtle 340ms var(--ease-out) both;
   --animate-shimmer: shimmer 1.6s linear infinite;
   --animate-float: float 7s ease-in-out infinite;
+  --animate-dial: dial-spin 32s linear infinite;
+  --animate-dial-rev: dial-spin 22s linear infinite reverse;
+  --animate-dash-flow: dash-flow 2.4s linear infinite;
+  --animate-chain-pulse: chain-pulse 3.2s ease-in-out infinite;
+  --animate-scan: scan-sweep 1.8s var(--ease-out) infinite;
 
   @keyframes enter {
     from {
@@ -75,6 +83,85 @@
     to {
       opacity: 1;
       transform: none;
+    }
+  }
+  @keyframes panel-enter {
+    from {
+      opacity: 0;
+      transform: translateY(4px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+  @keyframes pop {
+    0% {
+      opacity: 0.5;
+      transform: scale(0.86);
+    }
+    65% {
+      transform: scale(1.06);
+    }
+    100% {
+      opacity: 1;
+      transform: scale(1);
+    }
+  }
+  @keyframes shake-subtle {
+    0%,
+    100% {
+      transform: translateX(0);
+    }
+    25% {
+      transform: translateX(-4px);
+    }
+    55% {
+      transform: translateX(3px);
+    }
+    80% {
+      transform: translateX(-2px);
+    }
+  }
+  @keyframes dial-spin {
+    from {
+      transform: rotate(0deg);
+    }
+    to {
+      transform: rotate(360deg);
+    }
+  }
+  @keyframes dash-flow {
+    from {
+      stroke-dashoffset: 32;
+    }
+    to {
+      stroke-dashoffset: 0;
+    }
+  }
+  @keyframes scan-sweep {
+    0% {
+      transform: translateX(-100%);
+      opacity: 0;
+    }
+    20% {
+      opacity: 1;
+    }
+    80% {
+      opacity: 1;
+    }
+    100% {
+      transform: translateX(220%);
+      opacity: 0;
+    }
+  }
+  @keyframes chain-pulse {
+    0%,
+    100% {
+      opacity: 0.45;
+    }
+    50% {
+      opacity: 1;
     }
   }
   @keyframes float {
@@ -331,6 +418,81 @@
       animation-timeline: view();
       animation-range: entry 0% cover 28%;
     }
+  }
+  /* Subtle inner highlight and shadow for elevated cards, tables, and overlays. */
+  .surface-card {
+    box-shadow:
+      inset 0 1px 0 0 rgb(255 255 255 / 0.04),
+      0 8px 24px -16px rgb(0 0 0 / 0.7);
+  }
+  .surface-dialog {
+    box-shadow:
+      inset 0 1px 0 0 rgb(255 255 255 / 0.06),
+      0 24px 64px -20px rgb(0 0 0 / 0.85),
+      0 0 0 1px rgb(255 255 255 / 0.03);
+  }
+  /* Sequential entrance for lists, table rows, and cards (capped at first 8 visible rows). */
+  .stagger-list > * {
+    animation: enter 240ms var(--ease-out) both;
+  }
+  .stagger-list > *:nth-child(2) {
+    animation-delay: 35ms;
+  }
+  .stagger-list > *:nth-child(3) {
+    animation-delay: 70ms;
+  }
+  .stagger-list > *:nth-child(4) {
+    animation-delay: 105ms;
+  }
+  .stagger-list > *:nth-child(5) {
+    animation-delay: 140ms;
+  }
+  .stagger-list > *:nth-child(6) {
+    animation-delay: 175ms;
+  }
+  .stagger-list > *:nth-child(7) {
+    animation-delay: 210ms;
+  }
+  .stagger-list > *:nth-child(n + 8) {
+    animation-delay: 245ms;
+  }
+  /* Active security verification / encryption sweep overlay (only shown during real async work). */
+  .scan-sweep {
+    position: relative;
+    overflow: hidden;
+  }
+  .scan-sweep::after {
+    content: '';
+    position: absolute;
+    inset-y: 0;
+    left: 0;
+    width: 45%;
+    background: linear-gradient(
+      90deg,
+      transparent,
+      color-mix(in oklab, var(--brand) 14%, transparent),
+      transparent
+    );
+    animation: scan-sweep 1.8s var(--ease-out) infinite;
+    pointer-events: none;
+  }
+  /* Animated highlight over active upload bars. */
+  .progress-shimmer {
+    position: relative;
+    overflow: hidden;
+  }
+  .progress-shimmer::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+      90deg,
+      transparent 0%,
+      rgb(255 255 255 / 0.35) 50%,
+      transparent 100%
+    );
+    animation: scan-sweep 1.4s linear infinite;
+    pointer-events: none;
   }
   .safe-bottom {
     padding-bottom: env(safe-area-inset-bottom);

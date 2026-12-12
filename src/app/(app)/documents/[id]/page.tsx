@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import { headers } from 'next/headers';
 import { notFound, redirect } from 'next/navigation';
-import { ArrowLeft, Download, ShieldX } from 'lucide-react';
+import { ArrowLeft, Ban, Download, ShieldX } from 'lucide-react';
 import { AuditTable } from '@/components/audit-table';
 import { DeleteDocumentDialog } from '@/components/delete-document-dialog';
 import { DocumentPreview } from '@/components/document-preview';
@@ -45,8 +45,8 @@ export default async function DocumentDetailPage({
 
   if (result.kind === 'forbidden') {
     return (
-      <div className="border-line bg-surface flex flex-col items-start gap-4 rounded-lg border p-6 sm:p-8">
-        <span className="border-danger/30 bg-danger/10 text-danger flex size-10 items-center justify-center rounded-full border">
+      <div className="surface-card animate-enter border-line bg-surface flex flex-col items-start gap-4 rounded-xl border p-6 sm:p-8">
+        <span className="border-danger/30 bg-danger/10 text-danger flex size-11 items-center justify-center rounded-full border shadow-[0_0_24px_-8px_var(--danger)]">
           <ShieldX className="size-5" aria-hidden="true" />
         </span>
         <div className="space-y-1.5">
@@ -103,7 +103,7 @@ export default async function DocumentDetailPage({
         : ('metadata' as const);
 
   const details = (
-    <dl className="divide-line border-line bg-surface divide-y rounded-lg border text-sm">
+    <dl className="surface-card divide-line border-line bg-surface divide-y overflow-hidden rounded-xl border text-sm">
       {[
         { term: 'Owner', value: doc.ownerEmail, copy: false },
         { term: 'Detected type', value: doc.mimeType, copy: false },
@@ -116,7 +116,7 @@ export default async function DocumentDetailPage({
       ].map((row) => (
         <div
           key={row.term}
-          className="grid grid-cols-[7.5rem_minmax(0,1fr)] gap-3 px-4 py-3"
+          className="hover:bg-surface-2/50 grid grid-cols-[7.5rem_minmax(0,1fr)] gap-3 px-4 py-3 transition-colors duration-(--duration-fast)"
         >
           <dt className="text-ink-muted">{row.term}</dt>
           <dd className="text-ink truncate font-mono text-xs leading-5">
@@ -129,7 +129,7 @@ export default async function DocumentDetailPage({
           <dt className="text-ink-muted">SHA-256</dt>
           <CopyButton value={doc.sha256} label="Copy hash" />
         </div>
-        <dd className="text-ink font-mono text-[11px] leading-relaxed break-all">
+        <dd className="border-line bg-surface-2/70 text-ink rounded-md border px-2.5 py-2 font-mono text-[11px] leading-relaxed break-all">
           {doc.sha256}
         </dd>
       </div>
@@ -137,13 +137,16 @@ export default async function DocumentDetailPage({
   );
 
   return (
-    <div className="space-y-6">
+    <div className="animate-enter space-y-6">
       <Link
         href={myAccess.isOwner ? '/documents' : '/shared'}
         prefetch={false}
-        className="text-ink-muted hover:text-ink inline-flex items-center gap-1.5 text-sm"
+        className="group text-ink-muted hover:text-ink inline-flex items-center gap-1.5 text-sm transition-colors duration-(--duration-fast)"
       >
-        <ArrowLeft className="size-4" aria-hidden="true" />
+        <ArrowLeft
+          className="size-4 transition-transform duration-(--duration-fast) group-hover:-translate-x-0.5"
+          aria-hidden="true"
+        />
         {myAccess.isOwner ? 'My documents' : 'Shared with me'}
       </Link>
 
@@ -163,8 +166,10 @@ export default async function DocumentDetailPage({
             </div>
           </div>
         </div>
-        {(myAccess.canDownload || myAccess.canManage) && (
-          <div className="flex shrink-0 flex-wrap gap-2">
+        {(myAccess.canDownload ||
+          myAccess.canManage ||
+          myAccess.share === 'view') && (
+          <div className="flex shrink-0 flex-wrap items-center gap-2">
             {/* Shown only when the server says this user may download; the download route re-checks. */}
             {myAccess.canDownload && (
               <Button asChild>
@@ -172,10 +177,19 @@ export default async function DocumentDetailPage({
                   href={`/api/documents/${doc.id}/download`}
                   download={doc.filename}
                 >
-                  <Download aria-hidden="true" />
+                  <Download
+                    className="transition-transform duration-(--duration-fast) group-hover/button:translate-y-0.5"
+                    aria-hidden="true"
+                  />
                   Download
                 </a>
               </Button>
+            )}
+            {!myAccess.canDownload && myAccess.share === 'view' && (
+              <span className="border-line bg-surface-2 text-ink-muted inline-flex h-9 items-center gap-1.5 rounded-md border px-3 text-xs font-medium">
+                <Ban className="text-warning size-3.5" aria-hidden="true" />
+                Download restricted
+              </span>
             )}
             {myAccess.canManage && (
               <DeleteDocumentDialog

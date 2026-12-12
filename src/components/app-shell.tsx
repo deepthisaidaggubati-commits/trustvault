@@ -4,9 +4,11 @@ import { useSyncExternalStore, useState, type ReactNode } from 'react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { Dialog as DialogPrimitive } from 'radix-ui';
+import { motion } from 'motion/react';
 import {
   FileText,
   Inbox,
+  Lock,
   ScrollText,
   ShieldCheck,
   LogOut,
@@ -123,12 +125,12 @@ function AccountMenu({
           type="button"
           aria-label="Account menu"
           className={cn(
-            'hover:bg-accent aria-expanded:bg-accent flex min-w-0 items-center gap-2.5 rounded-md text-left transition-colors',
+            'group/account hover:bg-accent aria-expanded:bg-accent flex min-w-0 items-center gap-2.5 rounded-md text-left transition-colors duration-(--duration-fast)',
             compact ? 'size-10 justify-center' : 'h-11 w-full px-2',
           )}
         >
           <span
-            className="text-canvas flex size-7 shrink-0 items-center justify-center rounded-full bg-linear-to-br from-[var(--brand)] to-[var(--rose)] text-xs font-semibold"
+            className="text-canvas flex size-7 shrink-0 items-center justify-center rounded-full bg-linear-to-br from-[var(--brand)] to-[var(--rose)] text-xs font-semibold ring-1 ring-white/15 transition-[transform,box-shadow] duration-(--duration-fast) group-hover/account:scale-105 group-hover/account:shadow-[0_0_12px_-2px_var(--brand)]"
             aria-hidden="true"
           >
             {initials(user.email)}
@@ -180,16 +182,27 @@ function AccountMenu({
   );
 }
 
+function routeTitle(pathname: string): string {
+  if (pathname.startsWith('/documents/')) return 'Document inspector';
+  if (pathname.startsWith('/documents')) return 'Vault · My documents';
+  if (pathname.startsWith('/shared')) return 'Shared with me';
+  if (pathname.startsWith('/audit')) return 'Audit ledger';
+  if (pathname.startsWith('/admin')) return 'Integrity console';
+  return 'TrustVault';
+}
+
 function SidebarLink({
   item,
   active,
   collapsed,
   onNavigate,
+  layoutPrefix = 'sidebar',
 }: {
   item: NavItem;
   active: boolean;
   collapsed?: boolean;
   onNavigate?: () => void;
+  layoutPrefix?: string;
 }) {
   const Icon = item.icon;
   const link = (
@@ -199,20 +212,34 @@ function SidebarLink({
       onClick={onNavigate}
       aria-current={active ? 'page' : undefined}
       className={cn(
-        'relative flex h-10 items-center gap-3 rounded-md px-3 text-sm font-medium transition-colors duration-(--duration-fast)',
-        active
-          ? 'bg-brand/10 text-ink'
-          : 'text-ink-muted hover:bg-accent hover:text-ink',
+        'group/nav relative flex h-10 items-center gap-3 rounded-md px-3 text-sm font-medium transition-colors duration-(--duration-fast)',
+        active ? 'text-ink' : 'text-ink-muted hover:bg-accent hover:text-ink',
         collapsed && 'justify-center px-0',
       )}
     >
       {active && (
-        <span
+        <motion.span
+          layoutId={`${layoutPrefix}-active-bg`}
+          transition={{ type: 'spring', stiffness: 380, damping: 32 }}
+          className="bg-brand/12 border-brand/20 absolute inset-0 -z-10 rounded-md border shadow-[inset_0_1px_0_rgb(255_255_255/0.05)]"
+          aria-hidden="true"
+        />
+      )}
+      {active && (
+        <motion.span
+          layoutId={`${layoutPrefix}-active-rail`}
+          transition={{ type: 'spring', stiffness: 380, damping: 32 }}
           className="bg-brand absolute top-2 bottom-2 left-0 w-0.5 rounded-full shadow-[0_0_10px_var(--brand)]"
           aria-hidden="true"
         />
       )}
-      <Icon className="size-4 shrink-0" aria-hidden="true" />
+      <Icon
+        className={cn(
+          'size-4 shrink-0 transition-transform duration-(--duration-fast) group-hover/nav:translate-x-0.5',
+          active && 'text-brand',
+        )}
+        aria-hidden="true"
+      />
       {/* Collapsed rail keeps the accessible name via sr-only text. */}
       <span className={cn(collapsed && 'sr-only')}>{item.label}</span>
     </Link>
@@ -321,7 +348,7 @@ export function AppShell({
 
       <div className="flex min-w-0 flex-1 flex-col">
         {/* Tablet and phone: top bar. Tablet gets a menu drawer; phones use the bottom tab bar. */}
-        <header className="border-line bg-surface/90 sticky top-0 z-30 flex h-14 items-center justify-between gap-3 border-b px-4 backdrop-blur lg:hidden">
+        <header className="border-line bg-surface/85 sticky top-0 z-30 flex h-14 items-center justify-between gap-3 border-b px-4 backdrop-blur-md lg:hidden">
           <div className="flex items-center gap-2">
             <DialogPrimitive.Root
               open={drawerOpen}
@@ -369,6 +396,7 @@ export function AppShell({
                         item={item}
                         active={isActive(pathname, item.href)}
                         onNavigate={() => setDrawerOpen(false)}
+                        layoutPrefix="drawer"
                       />
                     ))}
                   </nav>
@@ -387,10 +415,25 @@ export function AppShell({
           <AccountMenu user={user} compact />
         </header>
 
+        {/* Desktop utility bar: keeps navigation context + security state anchored without height bloat */}
+        <div className="border-line/70 bg-canvas/70 hidden h-11 items-center justify-between border-b px-10 backdrop-blur-sm lg:flex">
+          <span className="text-ink-muted font-mono text-xs">
+            {routeTitle(pathname)}
+          </span>
+          <span className="text-ink-muted inline-flex items-center gap-2 font-mono text-[11px]">
+            <span
+              className="bg-success pulse-dot size-1.5 rounded-full"
+              aria-hidden="true"
+            />
+            <Lock className="text-brand size-3" aria-hidden="true" />
+            Server-checked authz · Zero client trust
+          </span>
+        </div>
+
         <main
           id="main"
           tabIndex={-1}
-          className="mx-auto w-full max-w-6xl flex-1 px-4 pt-6 pb-28 outline-none sm:px-6 md:pb-12 lg:px-10 lg:pt-10"
+          className="mx-auto w-full max-w-6xl flex-1 px-4 pt-6 pb-28 outline-none sm:px-6 md:pb-12 lg:px-10 lg:pt-8"
         >
           {children}
         </main>
@@ -399,7 +442,7 @@ export function AppShell({
       {/* Phones (< 768px): bottom tab bar, thumb-reachable, clear of the home indicator. */}
       <nav
         aria-label="Tabs"
-        className="border-line bg-surface/95 safe-bottom fixed inset-x-0 bottom-0 z-40 border-t backdrop-blur md:hidden"
+        className="border-line bg-surface/95 safe-bottom fixed inset-x-0 bottom-0 z-40 border-t backdrop-blur-md md:hidden"
       >
         <ul
           className="grid"
@@ -417,12 +460,23 @@ export function AppShell({
                   prefetch={false}
                   aria-current={active ? 'page' : undefined}
                   className={cn(
-                    'flex h-16 flex-col items-center justify-center gap-1 text-[0.6875rem] font-medium transition-colors',
-                    active ? 'text-ink' : 'text-ink-muted',
+                    'relative flex h-16 flex-col items-center justify-center gap-1 text-[0.6875rem] font-medium transition-colors duration-(--duration-fast)',
+                    active ? 'text-ink' : 'text-ink-muted hover:text-ink',
                   )}
                 >
+                  {active && (
+                    <motion.span
+                      layoutId="mobile-tab-indicator"
+                      transition={{ type: 'spring', stiffness: 380, damping: 32 }}
+                      className="bg-brand absolute top-0 h-0.5 w-8 rounded-full shadow-[0_0_8px_var(--brand)]"
+                      aria-hidden="true"
+                    />
+                  )}
                   <Icon
-                    className={cn('size-5', active && 'stroke-[2.25]')}
+                    className={cn(
+                      'size-5 transition-transform duration-(--duration-fast)',
+                      active && 'text-brand scale-105 stroke-[2.25]',
+                    )}
                     aria-hidden="true"
                   />
                   {item.label}

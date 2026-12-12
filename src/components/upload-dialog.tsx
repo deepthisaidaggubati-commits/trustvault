@@ -2,7 +2,7 @@
 
 import { useRef, useState, type DragEvent, type ChangeEvent } from 'react';
 import { useRouter } from 'next/navigation';
-import { CircleAlert, FileUp, Loader2, Upload, X } from 'lucide-react';
+import { CircleAlert, FileUp, Loader2, Lock, Upload, X } from 'lucide-react';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
 import {
@@ -173,7 +173,7 @@ export function UploadDialog({
           {error && (
             <div
               role="alert"
-              className="border-danger/30 bg-danger/8 text-danger flex items-start gap-2 rounded-md border px-3 py-2.5 text-sm"
+              className="animate-shake border-danger/30 bg-danger/10 text-danger flex items-start gap-2 rounded-md border px-3 py-2.5 text-sm"
             >
               <CircleAlert
                 className="mt-0.5 size-4 shrink-0"
@@ -191,21 +191,28 @@ export function UploadDialog({
             onDragLeave={() => setDragging(false)}
             onDrop={handleDrop}
             className={cn(
-              'flex flex-col items-center justify-center gap-3 rounded-lg border border-dashed px-4 py-8 text-center transition-colors duration-(--duration-fast)',
+              'flex flex-col items-center justify-center gap-3 rounded-xl border border-dashed px-4 py-8 text-center transition-[border-color,background-color,box-shadow] duration-(--duration-base)',
               dragging
-                ? 'border-brand bg-brand/5'
-                : 'border-line-strong bg-surface-2',
+                ? 'border-brand bg-brand/8 shadow-[0_0_30px_-10px_var(--brand)]'
+                : 'border-line-strong bg-surface-2/80 hover:border-ink-muted/80',
             )}
           >
             {selectedFile ? (
-              <div className="border-line bg-surface flex w-full items-center gap-3 rounded-md border p-3 text-left">
+              <div className="animate-enter border-line bg-surface flex w-full items-center gap-3 rounded-lg border p-3 text-left shadow-[inset_0_1px_0_rgb(255_255_255/0.04)]">
                 <FileTypeIcon mimeType={selectedFile.type} />
                 <div className="min-w-0 flex-1">
                   <p className="text-ink truncate text-sm font-medium">
                     {selectedFile.name}
                   </p>
-                  <p className="text-ink-muted font-mono text-xs">
-                    {formatBytes(selectedFile.size)}
+                  <p className="text-ink-muted mt-0.5 flex flex-wrap items-center gap-x-2 font-mono text-xs">
+                    <span>{formatBytes(selectedFile.size)}</span>
+                    <span
+                      className="text-brand inline-flex items-center gap-1 font-sans text-[11px]"
+                      title="Encrypted with AES-256-GCM by the server before saving"
+                    >
+                      <Lock className="size-3" aria-hidden="true" />
+                      AES-256-GCM at rest
+                    </span>
                   </p>
                 </div>
                 <Button
@@ -224,12 +231,21 @@ export function UploadDialog({
               </div>
             ) : (
               <>
-                <span className="border-line bg-surface text-ink-muted flex size-10 items-center justify-center rounded-full border">
+                <span
+                  className={cn(
+                    'flex size-11 items-center justify-center rounded-full border transition-[transform,border-color,background-color,color,box-shadow] duration-(--duration-base)',
+                    dragging
+                      ? 'border-brand/60 bg-brand/15 text-brand scale-110 shadow-[0_0_20px_-4px_var(--brand)]'
+                      : 'border-line bg-surface text-ink-muted',
+                  )}
+                >
                   <FileUp className="size-5" aria-hidden="true" />
                 </span>
                 <div className="space-y-1">
                   <p className="text-ink text-sm font-medium">
-                    Drop a file here, or choose one
+                    {dragging
+                      ? 'Release to select file'
+                      : 'Drop a file here, or choose one'}
                   </p>
                   <p className="text-ink-muted text-xs">
                     Up to 4 MB · PDF, PNG, JPEG, WEBP, GIF, TXT, MD, CSV
@@ -260,12 +276,22 @@ export function UploadDialog({
           </div>
 
           {uploading && progress !== null && (
-            <div className="space-y-1.5" aria-live="polite">
-              <div className="text-ink-muted flex justify-between text-xs">
-                <span>
-                  {progress < 100 ? 'Uploading' : 'Encrypting and saving'}
+            <div
+              className="animate-enter border-line bg-surface-2/80 space-y-2 rounded-lg border p-3"
+              aria-live="polite"
+            >
+              <div className="text-ink-muted flex items-center justify-between text-xs">
+                <span className="inline-flex items-center gap-1.5">
+                  <Lock
+                    className={cn(
+                      'text-brand size-3.5',
+                      progress >= 100 && 'animate-pulse',
+                    )}
+                    aria-hidden="true"
+                  />
+                  {progress < 100 ? 'Uploading bytes…' : 'Encrypting and saving…'}
                 </span>
-                <span className="font-mono">{progress}%</span>
+                <span className="text-ink font-mono">{progress}%</span>
               </div>
               <div
                 role="progressbar"
@@ -273,10 +299,10 @@ export function UploadDialog({
                 aria-valuemin={0}
                 aria-valuemax={100}
                 aria-valuenow={progress}
-                className="bg-line h-1.5 w-full overflow-hidden rounded-full"
+                className="bg-line h-2 w-full overflow-hidden rounded-full"
               >
                 <div
-                  className="h-full bg-linear-to-r from-[var(--brand)] to-[var(--rose)] transition-[width] duration-(--duration-base)"
+                  className="progress-shimmer h-full rounded-full bg-linear-to-r from-[var(--brand)] to-[var(--rose)] transition-[width] duration-(--duration-base)"
                   style={{ width: `${progress}%` }}
                 />
               </div>

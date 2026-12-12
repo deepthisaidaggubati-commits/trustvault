@@ -1,8 +1,37 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { Lock } from 'lucide-react';
+import { Eye, Lock, ShieldCheck } from 'lucide-react';
 import { Skeleton } from '@/components/ui/skeleton';
+
+function PreviewHeader({
+  mimeType,
+  sandboxed,
+}: {
+  mimeType: string;
+  sandboxed: boolean;
+}) {
+  return (
+    <div className="border-line bg-surface-2/75 flex flex-wrap items-center justify-between gap-2 border-b px-4 py-2 text-xs">
+      <span className="text-ink-muted inline-flex items-center gap-1.5">
+        <Eye className="text-brand size-3.5" aria-hidden="true" />
+        Inline preview
+      </span>
+      <span className="text-ink-muted inline-flex items-center gap-2 font-mono text-[11px]">
+        <span>{mimeType}</span>
+        <span aria-hidden="true">·</span>
+        <span className="text-success inline-flex items-center gap-1.5 font-sans">
+          <span
+            className="bg-success text-success pulse-dot size-1.5 rounded-full"
+            aria-hidden="true"
+          />
+          <ShieldCheck className="size-3.5" aria-hidden="true" />
+          {sandboxed ? 'CSP sandboxed' : 'Server-checked stream'}
+        </span>
+      </span>
+    </div>
+  );
+}
 
 export function DocumentPreview({
   documentId,
@@ -52,8 +81,8 @@ export function DocumentPreview({
 
   if (!canView) {
     return (
-      <div className="border-line bg-surface-2 flex min-h-80 flex-col items-center justify-center gap-3 rounded-lg border border-dashed px-6 py-16 text-center">
-        <span className="border-line bg-surface text-ink-muted flex size-11 items-center justify-center rounded-full border">
+      <div className="surface-card animate-enter border-line bg-surface-2/60 flex min-h-80 flex-col items-center justify-center gap-3 rounded-xl border border-dashed px-6 py-16 text-center">
+        <span className="border-line bg-surface text-ink-muted flex size-12 items-center justify-center rounded-full border shadow-[0_0_24px_-10px_rgb(0_0_0/0.8)]">
           <Lock className="size-5" aria-hidden="true" />
         </span>
         <p className="text-ink text-sm font-medium">
@@ -74,40 +103,46 @@ export function DocumentPreview({
       return (
         <div
           role="alert"
-          className="border-danger/30 bg-danger/8 text-danger rounded-md border px-4 py-3 text-sm"
+          className="animate-shake border-danger/30 bg-danger/10 text-danger rounded-lg border px-4 py-3 text-sm"
         >
           Unable to load image preview.
         </div>
       );
     }
     return (
-      <div className="border-line bg-surface-2 relative flex min-h-80 items-center justify-center overflow-hidden rounded-lg border p-4 sm:p-6">
-        {imageState === 'loading' && (
-          <Skeleton className="h-64 w-full rounded-md" />
-        )}
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img
-          src={viewUrl}
-          alt={filename}
-          onLoad={() => setImageState('loaded')}
-          onError={() => setImageState('error')}
-          className={
-            imageState === 'loading'
-              ? 'sr-only'
-              : 'max-h-[70dvh] w-auto rounded-sm object-contain'
-          }
-        />
+      <div className="surface-card border-line bg-surface overflow-hidden rounded-xl border">
+        <PreviewHeader mimeType={mimeType} sandboxed />
+        <div className="bg-surface-2/40 relative flex min-h-80 items-center justify-center p-4 sm:p-6">
+          {imageState === 'loading' && (
+            <Skeleton className="h-64 w-full rounded-md" />
+          )}
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src={viewUrl}
+            alt={filename}
+            onLoad={() => setImageState('loaded')}
+            onError={() => setImageState('error')}
+            className={
+              imageState === 'loading'
+                ? 'sr-only'
+                : 'animate-enter max-h-[70dvh] w-auto rounded-sm object-contain'
+            }
+          />
+        </div>
       </div>
     );
   }
 
   if (mimeType === 'application/pdf') {
     return (
-      <iframe
-        src={viewUrl}
-        title={filename}
-        className="border-line bg-surface h-[70dvh] min-h-96 w-full rounded-lg border"
-      />
+      <div className="surface-card border-line bg-surface overflow-hidden rounded-xl border">
+        <PreviewHeader mimeType={mimeType} sandboxed={false} />
+        <iframe
+          src={viewUrl}
+          title={filename}
+          className="bg-surface h-[70dvh] min-h-96 w-full border-0"
+        />
+      </div>
     );
   }
 
@@ -116,19 +151,22 @@ export function DocumentPreview({
       return (
         <div
           role="alert"
-          className="border-danger/30 bg-danger/8 text-danger rounded-md border px-4 py-3 text-sm"
+          className="animate-shake border-danger/30 bg-danger/10 text-danger rounded-lg border px-4 py-3 text-sm"
         >
           {textState.error}
         </div>
       );
     }
     if (textState.content === null) {
-      return <Skeleton className="h-80 w-full rounded-lg" />;
+      return <Skeleton className="h-80 w-full rounded-xl" />;
     }
     return (
-      <pre className="border-line bg-surface text-ink max-h-[70dvh] overflow-auto rounded-lg border p-5 font-mono text-[0.8125rem] leading-relaxed break-words whitespace-pre-wrap">
-        {textState.content}
-      </pre>
+      <div className="surface-card animate-enter border-line bg-surface overflow-hidden rounded-xl border">
+        <PreviewHeader mimeType={mimeType} sandboxed />
+        <pre className="text-ink max-h-[70dvh] overflow-auto p-5 font-mono text-[0.8125rem] leading-relaxed break-words whitespace-pre-wrap">
+          {textState.content}
+        </pre>
+      </div>
     );
   }
 

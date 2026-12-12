@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { FileText } from 'lucide-react';
+import { ChevronRight, FileText } from 'lucide-react';
 import { UploadDialog } from '@/components/upload-dialog';
 import { EmptyState } from '@/components/ds/empty-state';
 import { FileTypeIcon, fileKindLabel } from '@/components/ds/file-type-icon';
@@ -10,6 +10,7 @@ import {
   ListToolbar,
   NoMatches,
   applyListParams,
+  countByType,
   formatBytes,
   formatDate,
   useListParams,
@@ -39,19 +40,51 @@ export function DocumentTable({ documents }: { documents: DocumentListRow[] }) {
   }
 
   const rows = applyListParams(documents, params, (d) => d.createdAt);
+  const typeCounts = countByType(documents);
+  const privateCount = documents.filter((d) => d.shareCount === 0).length;
+  const sharedCount = documents.length - privateCount;
+  const totalBytes = documents.reduce((sum, d) => sum + d.sizeBytes, 0);
 
   return (
     <>
-      <ListToolbar params={params} searchLabel="Search documents" />
+      <dl className="surface-card animate-enter border-line bg-surface mb-6 grid grid-cols-2 divide-x divide-y divide-[var(--line)] overflow-hidden rounded-xl border sm:grid-cols-4 sm:divide-y-0">
+        {[
+          { label: 'Total files', value: String(documents.length), accent: 'text-ink' },
+          { label: 'Private', value: String(privateCount), accent: 'text-ink' },
+          { label: 'Shared out', value: String(sharedCount), accent: 'text-brand' },
+          {
+            label: 'Vault footprint',
+            value: formatBytes(totalBytes),
+            accent: 'text-ink',
+          },
+        ].map((stat) => (
+          <div key={stat.label} className="px-4 py-3.5">
+            <dt className="text-ink-muted text-[11px] uppercase tracking-wider">
+              {stat.label}
+            </dt>
+            <dd className={`mt-1 font-mono text-lg font-semibold ${stat.accent}`}>
+              {stat.value}
+            </dd>
+          </div>
+        ))}
+      </dl>
+
+      <ListToolbar
+        params={params}
+        searchLabel="Search documents"
+        totalCount={documents.length}
+        matchedCount={rows.length}
+        typeCounts={typeCounts}
+      />
       {rows.length === 0 ? (
         <NoMatches onClear={params.clear} />
       ) : (
         <>
           {/* Desktop / tablet table */}
-          <div className="border-line bg-surface hidden overflow-hidden rounded-lg border md:block">
+          <div className="surface-card animate-enter border-line bg-surface hidden overflow-hidden rounded-xl border md:block">
             <table className="w-full text-sm">
               <thead>
-                <tr className="border-line text-ink-muted border-b text-left text-xs">
+                <tr className="border-line bg-surface-2/60 text-ink-muted border-b text-left text-xs">
                   <th scope="col" className="w-1/2 px-4 py-3 font-medium">
                     Name
                   </th>
@@ -66,13 +99,13 @@ export function DocumentTable({ documents }: { documents: DocumentListRow[] }) {
                   </th>
                 </tr>
               </thead>
-              <tbody>
+              <tbody className="stagger-list">
                 {rows.map((doc) => (
                   <tr
                     key={doc.id}
-                    className="border-line hover:bg-surface-2 group relative border-b transition-colors last:border-b-0"
+                    className="border-line hover:bg-surface-2/90 group relative border-b transition-colors duration-(--duration-fast) last:border-b-0"
                   >
-                    <td className="max-w-0 px-4 py-3">
+                    <td className="max-w-0 px-4 py-3.5">
                       <div className="flex items-center gap-3">
                         <FileTypeIcon mimeType={doc.mimeType} />
                         <div className="min-w-0">
@@ -80,7 +113,7 @@ export function DocumentTable({ documents }: { documents: DocumentListRow[] }) {
                           <Link
                             href={`/documents/${doc.id}`}
                             prefetch={false}
-                            className="text-ink block truncate font-medium after:absolute after:inset-0 hover:underline hover:underline-offset-4"
+                            className="text-ink group-hover:text-brand block truncate font-medium transition-colors duration-(--duration-fast) after:absolute after:inset-0"
                           >
                             {doc.filename}
                           </Link>
@@ -90,14 +123,20 @@ export function DocumentTable({ documents }: { documents: DocumentListRow[] }) {
                         </div>
                       </div>
                     </td>
-                    <td className="text-ink-muted px-4 py-3 font-mono text-xs whitespace-nowrap">
+                    <td className="text-ink-muted px-4 py-3.5 font-mono text-xs whitespace-nowrap">
                       {formatBytes(doc.sizeBytes)}
                     </td>
-                    <td className="text-ink-muted px-4 py-3 font-mono text-xs whitespace-nowrap">
+                    <td className="text-ink-muted px-4 py-3.5 font-mono text-xs whitespace-nowrap">
                       {formatDate(doc.createdAt)}
                     </td>
-                    <td className="px-4 py-3 text-right">
-                      <SharingChip count={doc.shareCount} />
+                    <td className="px-4 py-3.5 text-right">
+                      <span className="inline-flex items-center justify-end gap-2">
+                        <SharingChip count={doc.shareCount} />
+                        <ChevronRight
+                          className="text-ink-muted/60 group-hover:text-brand size-4 transition-transform duration-(--duration-fast) group-hover:translate-x-0.5"
+                          aria-hidden="true"
+                        />
+                      </span>
                     </td>
                   </tr>
                 ))}
@@ -106,13 +145,13 @@ export function DocumentTable({ documents }: { documents: DocumentListRow[] }) {
           </div>
 
           {/* Phones: one card per document */}
-          <ul className="space-y-2 md:hidden">
+          <ul className="stagger-list space-y-2 md:hidden">
             {rows.map((doc) => (
               <li key={doc.id}>
                 <Link
                   href={`/documents/${doc.id}`}
                   prefetch={false}
-                  className="border-line bg-surface active:bg-surface-2 flex items-center gap-3 rounded-lg border p-3.5 transition-colors"
+                  className="surface-card border-line bg-surface active:bg-surface-2 hover:border-brand/40 flex items-center gap-3 rounded-xl border p-3.5 transition-[border-color,background-color,transform] duration-(--duration-fast) active:scale-[0.99]"
                 >
                   <FileTypeIcon mimeType={doc.mimeType} className="size-10" />
                   <div className="min-w-0 flex-1">

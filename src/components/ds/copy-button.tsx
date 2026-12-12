@@ -30,9 +30,14 @@ export function CopyButton({
       size="xs"
       onClick={copy}
       aria-label={copied ? 'Copied' : label}
+      className={
+        copied
+          ? 'border-success/30 bg-success/10 text-success hover:bg-success/15 border'
+          : undefined
+      }
     >
       {copied ? (
-        <Check className="text-success" aria-hidden="true" />
+        <Check className="text-success animate-pop" aria-hidden="true" />
       ) : (
         <Copy aria-hidden="true" />
       )}

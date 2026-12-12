@@ -5,8 +5,8 @@ import { Button } from '@/components/ui/button';
 // Same message for "missing" and "not yours": the UI never reveals that a document exists.
 export function NotFoundContent() {
   return (
-    <div className="flex flex-col items-center justify-center py-16 text-center sm:py-24">
-      <span className="border-line bg-surface text-ink-muted mb-6 flex size-12 items-center justify-center rounded-full border">
+    <div className="animate-enter flex flex-col items-center justify-center py-16 text-center sm:py-24">
+      <span className="border-line bg-surface text-ink-muted mb-6 flex size-12 items-center justify-center rounded-full border shadow-[0_0_24px_-8px_var(--brand)]">
         <FileQuestion className="size-5" aria-hidden="true" />
       </span>
       <p className="text-ink-muted font-mono text-xs">404</p>

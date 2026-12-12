@@ -3,6 +3,7 @@
 import { useState, useSyncExternalStore } from 'react';
 import Link from 'next/link';
 import {
+  ChevronRight,
   Download,
   Eye,
   KeyRound,
@@ -153,6 +154,23 @@ function TimestampCell({
   );
 }
 
+function iconTone(action: SerializedAuditEntry['action'], failed: boolean) {
+  if (failed || action === 'access.denied' || action === 'user.login_failed') {
+    return 'border-danger/30 bg-danger/10 text-danger';
+  }
+  if (action === 'document.delete' || action === 'share.revoke') {
+    return 'border-warning/30 bg-warning/10 text-warning';
+  }
+  if (
+    action === 'share.grant' ||
+    action === 'user.signup' ||
+    action === 'user.role_change'
+  ) {
+    return 'border-brand/30 bg-brand/10 text-brand';
+  }
+  return 'border-line bg-surface-2 text-ink-muted';
+}
+
 function AuditRow({
   entry,
   mounted,
@@ -174,18 +192,27 @@ function AuditRow({
         : '';
 
   return (
-    <li className="border-line relative flex gap-3 border-b px-4 py-3.5 last:border-b-0">
-      <span
-        className={cn(
-          'flex size-8 shrink-0 items-center justify-center rounded-full border',
-          failed
-            ? 'border-danger/30 bg-danger/10 text-danger'
-            : 'border-line bg-surface-2 text-ink-muted',
-        )}
-        aria-hidden="true"
-      >
-        <Icon className="size-4" />
-      </span>
+    <li
+      className={cn(
+        'border-line hover:bg-surface-2/60 relative flex gap-3 border-b px-4 py-3.5 transition-colors duration-(--duration-fast) last:border-b-0',
+        failed && 'border-l-danger bg-danger/[0.03] border-l-2',
+      )}
+    >
+      <div className="relative flex flex-col items-center">
+        <span
+          className={cn(
+            'relative z-10 flex size-8 shrink-0 items-center justify-center rounded-full border transition-transform duration-(--duration-fast) hover:scale-105',
+            iconTone(entry.action, failed),
+          )}
+          aria-hidden="true"
+        >
+          <Icon className="size-4" />
+        </span>
+        <span
+          className="bg-line/70 mt-1.5 w-px flex-1"
+          aria-hidden="true"
+        />
+      </div>
       <div className="min-w-0 flex-1 space-y-1.5">
         <p className="text-ink text-sm leading-snug break-words">
           <span className="font-medium">{actorText(entry)}</span>{' '}
@@ -210,12 +237,16 @@ function AuditRow({
           <TimestampCell occurredAt={entry.occurredAt} mounted={mounted} />
         </div>
         <details className="group text-xs">
-          <summary className="text-ink-muted hover:text-ink w-fit cursor-pointer list-none select-none">
+          <summary className="text-ink-muted hover:text-ink inline-flex w-fit cursor-pointer list-none items-center gap-1 select-none transition-colors">
+            <ChevronRight
+              className="size-3.5 transition-transform duration-(--duration-fast) group-open:rotate-90"
+              aria-hidden="true"
+            />
             <span className="underline-offset-4 group-open:underline">
               Details
             </span>
           </summary>
-          <dl className="text-ink-muted mt-2 grid grid-cols-[auto_minmax(0,1fr)] gap-x-4 gap-y-1 font-mono text-[11px]">
+          <dl className="border-line bg-surface-2/70 text-ink-muted mt-2 grid grid-cols-[auto_minmax(0,1fr)] gap-x-4 gap-y-1 rounded-md border px-3 py-2 font-mono text-[11px]">
             <dt>Entry</dt>
             <dd className="text-ink">#{entry.seq}</dd>
             <dt>IP</dt>
@@ -323,9 +354,46 @@ export function AuditTable({
     }
   }
 
+  const allowedCount = entries.filter((e) => e.outcome === 'success').length;
+  const blockedCount = entries.length - allowedCount;
+
   return (
     <TooltipProvider>
       <div className="space-y-4">
+        {entries.length > 0 && !hideDocumentColumn && (
+          <dl className="surface-card animate-enter border-line bg-surface grid grid-cols-3 divide-x divide-[var(--line)] overflow-hidden rounded-xl border">
+            <div className="px-4 py-3">
+              <dt className="text-ink-muted text-[11px] uppercase tracking-wider">
+                Loaded events
+              </dt>
+              <dd className="text-ink mt-1 font-mono text-base font-semibold">
+                {entries.length}
+              </dd>
+            </div>
+            <div className="px-4 py-3">
+              <dt className="text-ink-muted text-[11px] uppercase tracking-wider">
+                Allowed
+              </dt>
+              <dd className="text-success mt-1 font-mono text-base font-semibold">
+                {allowedCount}
+              </dd>
+            </div>
+            <div className="px-4 py-3">
+              <dt className="text-ink-muted text-[11px] uppercase tracking-wider">
+                Denied / Failed
+              </dt>
+              <dd
+                className={cn(
+                  'mt-1 font-mono text-base font-semibold',
+                  blockedCount > 0 ? 'text-danger' : 'text-ink-muted',
+                )}
+              >
+                {blockedCount}
+              </dd>
+            </div>
+          </dl>
+        )}
+
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-2">
             <label
@@ -378,7 +446,7 @@ export function AuditTable({
         )}
 
         {entries.length === 0 ? (
-          <div className="border-line bg-surface rounded-lg border px-4 py-10 text-center">
+          <div className="surface-card border-line bg-surface rounded-xl border px-4 py-10 text-center">
             <p className="text-ink-muted text-sm">
               No audit events match the current filter.
             </p>
@@ -386,7 +454,7 @@ export function AuditTable({
         ) : (
           <ol
             className={cn(
-              'border-line bg-surface overflow-hidden rounded-lg border transition-opacity',
+              'stagger-list surface-card border-line bg-surface overflow-hidden rounded-xl border transition-opacity duration-(--duration-fast)',
               loadingFilter && 'opacity-60',
             )}
             aria-busy={loadingFilter}

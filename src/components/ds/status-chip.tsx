@@ -31,7 +31,7 @@ export function AccessChip({
       return <Badge variant="brand">Admin</Badge>;
     case 'download':
       return (
-        <Badge variant="secondary">
+        <Badge variant="brand">
           <Download aria-hidden="true" />
           View &amp; download
         </Badge>
@@ -50,7 +50,7 @@ export function AccessChip({
 
 export function SharingChip({ count }: { count: number }) {
   return count > 0 ? (
-    <Badge variant="secondary">
+    <Badge variant="brand">
       <Users aria-hidden="true" />
       Shared with {count}
     </Badge>

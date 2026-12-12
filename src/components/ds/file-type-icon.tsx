@@ -39,10 +39,19 @@ export function FileTypeIcon({
         : kind === 'text'
           ? FileText
           : File;
+  const tone =
+    kind === 'pdf'
+      ? 'border-rose/25 bg-rose/8 text-rose'
+      : kind === 'image'
+        ? 'border-brand/25 bg-brand/10 text-brand'
+        : kind === 'text'
+          ? 'border-success/25 bg-success/10 text-success'
+          : 'border-line bg-surface-2 text-ink-muted';
   return (
     <span
       className={cn(
-        'border-line bg-surface-2 text-ink-muted inline-flex size-8 shrink-0 items-center justify-center rounded-sm border',
+        'inline-flex size-8 shrink-0 items-center justify-center rounded-sm border transition-transform duration-(--duration-fast) group-hover:scale-105',
+        tone,
         className,
       )}
       aria-hidden="true"
